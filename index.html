@@ -418,6 +418,8 @@ dialog::backdrop{background:#1a141f73}
 .rarity.UR,.ability-tag.UR b{color:#fff;text-shadow:0 1px 1.5px #00000080;background:var(--holo) 0 0/200% 100%;animation:holo-slide 2.6s linear infinite}
 .life .rare-life.UR dd,.radar-label.UR b,.rank-panel.UR strong{background:linear-gradient(110deg,#e11d74,#e07a00,#0f9d6e,#2563eb,#8b3df0,#e11d74) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holo-slide 2.6s linear infinite}
 .life-line.UR i{background:var(--holo) 0 0/200% 100%;animation:holo-slide 2.6s linear infinite}
+/* settled UR: freeze the small holo bits too, so nothing pulses in place */
+.card.settled .rarity.UR,.card.settled .ability-tag.UR b,.card.settled .life .rare-life.UR dd,.card.settled .radar-label.UR b,.card.settled .life-line.UR i{animation:none;background-position:0 0}
 .record-content{isolation:isolate}
 .life-span.UR,.ability-tag.UR,.name-row .card-grade.UR{position:relative}
 .ability-tag.UR{overflow:visible}.ability-tag.UR b{border-radius:4px 0 0 4px}
@@ -516,6 +518,11 @@ dialog::backdrop{background:#1a141f73}
 .rarity.UR,.ability-tag.UR b{background:linear-gradient(105deg,transparent 30%,#ffffffb8 46%,#ffffff40 52%,transparent 66%) 0 0/300% 100% no-repeat,var(--chip) 0 0/200% 100%;animation:chip-flow-ur 2.6s linear infinite}
 @keyframes chip-flow{0%{background-position:120% 0,0 0}100%{background-position:-60% 0,100% 0}}
 @keyframes chip-flow-ur{0%{background-position:120% 0,0 0}100%{background-position:-60% 0,200% 0}}
+/* settled UR card: freeze every looping shimmer so nothing flickers forever; the card simply rests */
+.card.settled .rarity,.card.settled .ability-tag,.card.settled .ability-tag b,.card.settled .rarity.UR,.card.settled .ability-tag.UR,.card.settled .ability-tag.UR b{animation:none!important;background-position:0 0,0 0!important}
+.card.settled .ur-motes i{animation:none!important}
+.card.settled .twinkles i{animation:none!important}
+.card.settled .card-inner:after{animation:none!important}
 .twinkles{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden;border-radius:inherit}
 .twinkles i{position:absolute;width:var(--s,14px);height:var(--s,14px);margin:calc(var(--s,14px) / -2);opacity:0;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 5px #ffb52e);animation:twinkle var(--d,2.4s) ease-in-out var(--delay,0s) infinite}
 .twinkles i:before{content:"";position:absolute;inset:0;background:#fffbe8;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%)}
@@ -532,6 +539,12 @@ dialog::backdrop{background:#1a141f73}
 @keyframes pool{0%{opacity:0;transform:scale(.35)}18%{opacity:.7}100%{opacity:0;transform:scale(1.15)}}
 .card-stage.UR .pool{animation:hue 6s linear infinite}
 @keyframes hue{to{filter:hue-rotate(360deg)}}
+/* once the reveal settles, stop every perpetual loop so a UR card no longer flickers forever */
+.card-stage.settled.lit .pool i{animation:none!important;opacity:0!important}
+.card-stage.settled .pool{animation:none!important}
+.card-stage.settled.lit .rays{animation:rays-keep 1.2s ease-out both!important;opacity:.42}
+.card-stage.settled.lit .aura{animation:none!important}
+.card-stage.settled .ur-rays i{animation:none!important}
 .card[class*="reveal-"]{animation:fade .5s ease-out backwards}
 .card.reveal-0 .card-body{animation:rise-in .6s cubic-bezier(.22,.8,.24,1) backwards,sway 9s .6s ease-in-out infinite}
 .card.reveal-1 .card-body{animation:soft-flip 1.15s cubic-bezier(.25,.8,.25,1) backwards,sway 9s 1.15s ease-in-out infinite}
@@ -561,6 +574,7 @@ dialog::backdrop{background:#1a141f73}
 .card.N .card-score{color:#5b5048}
 .card.R .card-score{color:#2459b8}.card.SR .card-score{color:#6a3cc9}.card.SSR .card-score{color:#a66b06}
 .card.UR .card-score{background:linear-gradient(110deg,#e11d74,#e07a00,#0f9d6e,#2563eb,#8b3df0,#e11d74) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holo-slide 2.6s linear infinite}
+.card.UR.settled .card-score{animation:none;background-position:0 0}
 .tag-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8cqi;margin-top:2cqi}
 .ability-tag{display:flex;align-items:center;justify-content:flex-start;gap:1.6cqi;min-width:0;padding:1.3cqi 1.8cqi;border-radius:1.8cqi;font-size:clamp(10.5px,4.5cqi,14px);font-weight:750;line-height:1.15;color:var(--chip-ink);
   background:linear-gradient(105deg,transparent 30%,#ffffff8c 46%,#ffffff30 52%,transparent 66%) 0 0/300% 100% no-repeat,var(--chip) 0 0/200% 100%;animation:chip-flow 3.2s linear infinite;
@@ -661,10 +675,11 @@ dialog::backdrop{background:#1a141f73}
 #dialogBody .all-tags{container-type:inline-size;display:flex;flex-wrap:wrap;gap:8px}
 #dialogBody .all-tags .ability-tag{flex:1 1 calc(33.3% - 8px);font-size:13px;padding:6px 8px;border-radius:8px;gap:6px}
 
-/* UR: rainbow dots and stars drifting up the card */
+/* UR: rainbow dots and stars drifting up the card (only while the reveal is playing; hidden once settled) */
 .ur-motes{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;border-radius:inherit}
 .ur-motes i{position:absolute;left:var(--x);bottom:-4%;width:calc(5px*var(--s));height:calc(5px*var(--s));border-radius:50%;
   background:hsl(var(--h) 95% 70%);opacity:0;animation:ur-rise var(--d) var(--t) linear infinite,ur-hue 3s linear infinite}
+.card.settled .ur-motes{display:none}
 .ur-motes i.star{width:calc(11px*var(--s));height:calc(11px*var(--s));border-radius:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 @keyframes ur-rise{0%{transform:translate(0,0) scale(.6);opacity:0}12%{opacity:.85}80%{opacity:.75}100%{transform:translate(var(--w),calc(-1 * var(--card-h,560px))) scale(1);opacity:0}}
 @keyframes ur-hue{to{filter:hue-rotate(360deg)}}
@@ -728,6 +743,14 @@ dialog::backdrop{background:#1a141f73}
 .dialog-body .share-code{margin:12px 0 0;text-align:center;font:700 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ink);user-select:all;-webkit-user-select:all;word-break:break-all}
 .share-actions{display:flex;gap:10px;margin-top:12px}
 .share-actions .claim{flex:1;height:40px}
+/* one-click reset confirm */
+.dialog-body .reset-note{margin:0 0 14px;font-size:13px;line-height:1.7;color:#4a4050}
+.dialog-body .reset-note b{color:#b0443a}
+.reset-actions{display:flex;gap:10px;margin-top:6px}
+.reset-actions button{flex:1;height:42px;border-radius:12px;border:0;font:750 13px/1 system-ui,sans-serif;letter-spacing:.16em;text-indent:.16em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.reset-actions .reset-cancel{background:#efe9dd;color:#4a4050;box-shadow:inset 0 0 0 1px #d8cdb8}
+.reset-actions .reset-confirm{background:linear-gradient(180deg,#d24b3f,#b0342a);color:#fff;box-shadow:inset 0 0 0 1px #ffffff33,0 4px 10px -6px #7a1a12}
+.reset-actions button:active{transform:scale(.97)}
 .dialog-body .share-note{margin-top:12px;font-size:12px;text-align:center;color:#7a7080}
 .gift-input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #d8cdb8;background:#fff;font:700 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ink);resize:none;text-transform:uppercase}
 .dialog-body .gift-message{min-height:1.75em;text-align:center;color:#b0443a;font-weight:700}
@@ -1172,6 +1195,8 @@ body.fresh .lang-button,body.fresh .about-button{visibility:visible}
 .about-button{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:99px;color:var(--muted,#7a7066);background:transparent;box-shadow:inset 0 0 0 1px #221b2524;cursor:pointer}
 .about-button svg{width:14px;height:14px}
 .about-button:active{transform:scale(.95)}
+.reset-button{color:#b0443a;box-shadow:inset 0 0 0 1px #b0443a3d}
+@media(hover:hover){.reset-button:hover{background:#b0443a14;box-shadow:inset 0 0 0 1px #b0443a66}}
 .about-links{display:grid;gap:6px}.about-nav{display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;background:#221b2508;box-shadow:inset 0 0 0 1px #221b2514;font-size:14px;font-weight:650}.about-nav-icon{display:flex}.about-nav-icon svg{width:17px;height:17px}.about-chevron{margin-left:auto;font-size:20px;color:var(--muted)}.about-nav:active{transform:scale(.98)}
 @media(max-width:360px){.home-foot .foot-left{gap:4px}.lang-button{max-width:104px;overflow:hidden}.lang-button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 
@@ -1337,6 +1362,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
 <header class="topbar">
   <span></span>
   <nav class="tools" aria-label="游戏菜单">
+    <button class="icon-button" id="resetButton" data-icon="reset" aria-label="重置进度" title="重置进度"></button>
     <button class="icon-button" id="soundButton" aria-label="关闭音效" title="关闭音效"></button>
   </nav>
 </header>
@@ -1435,7 +1461,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
       <button type="button" class="entry" id="trophyButton"><span class="entry-icon" data-entry="trophy"></span><span>奖杯</span></button>
       <button type="button" class="entry" id="marketButton"><span class="entry-icon" data-entry="market"></span><span>市场</span></button>
     </nav>
-    <div class="home-foot"><div class="foot-left"></div><p class="counter" id="homeCount"></p><button type="button" class="lang-button gift-button" id="giftButton" aria-label="礼物"><span class="gift-color-icon" data-entry="gift"></span><span>礼物</span></button></div>
+    <div class="home-foot"><div class="foot-left"><button type="button" class="about-button reset-button" id="resetButtonFoot" data-icon="reset" aria-label="重置进度" title="重置进度"></button></div><p class="counter" id="homeCount"></p><button type="button" class="lang-button gift-button" id="giftButton" aria-label="礼物"><span class="gift-color-icon" data-entry="gift"></span><span>礼物</span></button></div>
   </footer>
 </div>
 <div class="flash" id="flash" aria-hidden="true"></div>
@@ -11854,6 +11880,7 @@ const shapes={
   file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 10.300v5.200m0-8.100h.010"/>',
+  reset:'<path d="M20 11a8 8 0 1 0-.6 4.5"/><path d="M20 5.5V11h-5.500"/>',
 };
 const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -12372,7 +12399,7 @@ function ceremony(person){
     shed();
   });
   at(6400,()=>{
-    sfx('urLand');card.classList.remove('foil','dissolve');
+    sfx('urLand');card.classList.remove('foil','dissolve');card.classList.add('settled');cardStage.classList.add('settled');
     const [x,y,r]=cardCenter();ripples(x,y,colors,6,big*1.1,2.4,.24);floatDots(x,y,4,80,r.width*1.4);
     for(let k=0;k<3;k++)at(k*240,()=>emit(innerWidth/2,-12,30,{colors:holo,spread:TAU,speed:[30,150],life:[2.6,3.8],size:[2,4.2],gravity:150,drag:1.1,jitter:innerWidth*.55}));
   });
@@ -12580,8 +12607,8 @@ function renderPerson(p,source,animate=false){
   const origin=safe(p.nation||p.place)+(p.era?' · '+p.era:'');
   const role=p.role?' · '+safe(p.role):'';
   const grade=RARITIES[p.tier].key;
-  cardStage.className='card-stage '+grade+(reveal?'':' lit');
-  card.className=`card rarity-frame ${grade}${reveal?' hold':''}`;
+  cardStage.className='card-stage '+grade+(reveal?'':' lit'+(grade==='UR'?' settled':''));
+  card.className=`card rarity-frame ${grade}${reveal?' hold':''}${!reveal&&grade==='UR'?' settled':''}`;
   renderCardStack(source==='home'&&revealTotal>1?revealTotal:0,reveal);
   card.innerHTML=`<div class="card-body">${[1,2,3].map(z=>`<i class="edge" style="--z:-${z}px"></i>`).join('')}${reveal&&p.tier?'<div class="card-back" aria-hidden="true"></div>':''}<div class="card-inner">${reveal&&p.tier===4?'<div class="foil-skin" aria-hidden="true"><i></i></div>':''}${p.tier===3?`<div class="twinkles" aria-hidden="true">${'<i></i>'.repeat(11)}</div>`:''}${p.tier===4?`<div class="ur-motes" aria-hidden="true">${UR_MOTES}</div>`:''}<div class="portrait"><canvas width="672" height="352" aria-hidden="true"></canvas><div class="portrait-meta">${serial(p)}</div></div>
     <div class="record"><div class="record-content"><div class="name-row"><span class="rarity name-grade ${grade}">${grade}</span><h2 id="personName" tabindex="-1">${safe(nameOf(p))}</h2><span class="card-score" aria-label="${p.score} 分">${p.score}</span></div><p class="origin">${birthLabel(p)}出生 · ${origin}<br>${lifeKnown?calendar(p.year):'至今'} · ${p.female?'女':'男'}${role}</p>
@@ -13512,6 +13539,23 @@ byId('soundButton').addEventListener('click',()=>{
   if(save.sound)sfx('tick');
   else if(AC)AC.suspend().catch(()=>{});
 });
+// one-click reset: ask for confirmation, then wipe the save and start over
+function openResetDialog(){
+  sfx('sheet');
+  openDialog('重置进度',
+    `<p class="reset-note">将<b>清空全部存档</b>：已收集的卡牌、图鉴、等级与经验、卡包与奖杯都会归零，且无法撤销。</p>
+     <div class="reset-actions"><button type="button" class="reset-cancel" data-close>取消</button><button type="button" class="reset-confirm" id="resetConfirm">确认重置</button></div>`);
+}
+function doReset(){
+  try{localStorage.removeItem(STORE);}catch(error){console.warn('清空存档失败',error);}
+  save=load();
+  location.reload();
+}
+byId('resetButton').addEventListener('click',openResetDialog);
+byId('resetButtonFoot').addEventListener('click',openResetDialog);
+dialog.addEventListener('click',event=>{
+  if(event.target.closest('#resetConfirm')){sfx('tick');doReset();}
+});
 function cardTarget(event){
   if(event.target.closest('button'))return event.target;
   const x=event.clientX,y=event.clientY;
@@ -13994,9 +14038,10 @@ const giftSeal=(()=>{
   const tag=(hi,lo)=>{let a=keys[32],b=keys[33],c=keys[34];for(let i=0;i<5;i++){a=mix(a+hi>>>0,keys[35+i]);b=mix(b^lo,a);c=mix(c+rot(a,11)>>>0,b);hi=rot(hi,9)^c;lo=(lo+b)>>>0;}return [a^c,b];};
   const mask=(t0,t1)=>[mix(t0,keys[20]^t1),mix(t1,keys[21]+t0>>>0)];
   const ALPHA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-  // 125 bits: 64 of sealed card, 61 of proof
+  // 125 bits: 64 of sealed card, 61 of proof. The card id spans the whole population (up to 10^12),
+  // so it needs 40 bits; age 11 bits, wish 13 bits fill the 64-bit plaintext exactly.
   function encode(id,age,wish){
-    const v=BigInt(id-1)|BigInt(age)<<37n|BigInt(wish)<<48n|5n<<61n;
+    const v=BigInt(id-1)|BigInt(age)<<40n|BigInt(wish)<<51n;
     let [hi,lo]=crypt(Number(v>>32n),Number(v&0xffffffffn),false);
     let [t0,t1]=tag(hi,lo);t0=(t0&0x1fffffff)>>>0;
     const [m0,m1]=mask(t0,t1);hi=(hi^m0)>>>0;lo=(lo^m1)>>>0;
@@ -14012,8 +14057,7 @@ const giftSeal=(()=>{
     const [m0,m1]=mask(t0,t1);hi=(hi^m0)>>>0;lo=(lo^m1)>>>0;
     const [c0,c1]=tag(hi,lo);if((c0&0x1fffffff)>>>0!==t0||c1>>>0!==t1)return null;
     const [ph,pl]=crypt(hi,lo,true),v=BigInt(ph)<<32n|BigInt(pl);
-    if(v>>61n!==5n)return null;
-    const id=Number(v&(1n<<37n)-1n)+1,age=Number(v>>37n&2047n),wish=Number(v>>48n&8191n);
+    const id=Number(v&(1n<<40n)-1n)+1,age=Number(v>>40n&2047n),wish=Number(v>>51n&8191n);
     if(!supportedPersonId(id)||wish>=WISH_BY_ID.length)return null;
     return {id,age,wish};
   }
