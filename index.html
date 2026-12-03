@@ -4492,12 +4492,12 @@ const HISTORICAL_CATEGORIES=['科学家','哲学家','国家或政府首脑','�
 const CHIANG_ID=88202537867;
 const BUFFETT_ID=100_000_000_001;
 const supportedPersonId=id=>id===BUFFETT_ID||(id>=1&&id<=TOTAL);
-const HISTORICAL_ROWS=HISTORICAL_ROWS_ALL.filter(row=>row[7]!==null);
+const HISTORICAL_ROWS=HISTORICAL_ROWS_ALL.slice(); // people still alive have no death month; they stay in the pool
 HISTORICAL_ROWS.push([88202537867,"蒋介石",3,"统帅",22653,10,31,23703,4,"中国","东亚","CN",0,0,"Q16574",[[214,637,4],[203,873,4],[190,18427,3],[211,53681,3],[215,2137486,2],[217,3864219,2],[86,103728451,1],[78,257913682,1]],"Chiang Kai-shek",65,42]);
 HISTORICAL_OCCUPATIONS.set(CHIANG_ID,'MILITARY PERSONNEL');
 HISTORICAL_ROWS.push([BUFFETT_ID,"沃伦·巴菲特",6,"投资家",23167,8,30,24323,12,"美国","美洲","US",0,0,"Q47213",[],"Warren Buffett",52,75,1]);
 HISTORICAL_OCCUPATIONS.set(BUFFETT_ID,'BUSINESSPERSON');
-const HISTORICAL_OCCUPATION_CODES=HISTORICAL_OCCUPATION_CODES_ALL.filter((_,i)=>HISTORICAL_ROWS_ALL[i][7]!==null);
+const HISTORICAL_OCCUPATION_CODES=HISTORICAL_OCCUPATION_CODES_ALL.slice();
 const __rowIds=new Set(HISTORICAL_ROWS.map(row=>row[0]));
 const HISTORICAL_FAME_ORDER=HISTORICAL_FAME_ORDER_ALL.map(id=>__rowIds.has(id)?id:__u(id)).filter(id=>__rowIds.has(id));
 HISTORICAL_FAME_ORDER.push(CHIANG_ID);
@@ -8345,12 +8345,13 @@ function historicalIdentity(row){
   if(country==='EG'&&birth<650)profile=birth<-330?'egypt':'nileLate';
   if(country==='US'||country==='CA'||country==='AU'||country==='NZ')profile='north';
   const life=deathMonth===null?null:Math.max(1,deathMonth-birthMonth-(deathDay!==undefined&&deathDay<birthDay?1:0));
-  const maxAge=life===null?Math.max(0,Math.min(PRESENT_MONTH-birthMonth,59*12)):life-1;
+  const maxAge=life===null?Math.max(0,Math.min(PRESENT_MONTH-birthMonth,121*12)):life-1; // still alive: age them up to today
   const historical={
     category:HISTORICAL_CATEGORIES[categoryIndex],categoryIndex,title:plainTitle(title),originalName,qid,country,birthDetail,birthDay,deathDetail,looksEstimate,happyEstimate,
     occupation:HISTORICAL_OCCUPATIONS.get(id),
   };
-  historical.tags=curatedTalents(HISTORICAL_EDITORIAL_TALENTS[id])
+  const editorial=HISTORICAL_EDITORIAL_TALENTS[id];
+  historical.tags=(editorial?curatedTalents(editorial):(talents??[]).map(([i,rank,tier])=>({i,rank,tier,fromAge:0})))
     .sort((a,b)=>a.rank-b.rank);
   // The original estimates still feed the six-attribute model for legacy cards.
   historical.attributeTags=historicalProfile(id)?null:
@@ -12436,7 +12437,7 @@ function renderPerson(p,source,animate=false){
   renderCardStack(source==='home'&&revealTotal>1?revealTotal:0,reveal);
   card.innerHTML=`<div class="card-body">${[1,2,3].map(z=>`<i class="edge" style="--z:-${z}px"></i>`).join('')}${reveal&&p.tier?'<div class="card-back" aria-hidden="true"></div>':''}<div class="card-inner">${reveal&&p.tier===4?'<div class="foil-skin" aria-hidden="true"><i></i></div>':''}${p.tier===3?`<div class="twinkles" aria-hidden="true">${'<i></i>'.repeat(11)}</div>`:''}${p.tier===4?`<div class="ur-motes" aria-hidden="true">${UR_MOTES}</div>`:''}<div class="portrait"><canvas width="672" height="352" aria-hidden="true"></canvas><div class="portrait-meta">${serial(p)}</div></div>
     <div class="record"><div class="record-content"><div class="name-row"><span class="rarity name-grade ${grade}">${grade}</span><h2 id="personName" tabindex="-1">${safe(nameOf(p))}</h2><span class="card-score" aria-label="${p.score} 分">${p.score}</span></div><p class="origin">${birthLabel(p)}出生 · ${origin}<br>${calendar(p.year)} · ${p.female?'女':'男'}${role}</p>
-    <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'—'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt><button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button></dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'未详'}</dd></div></dl>
+    <dl class="life"><div><dt>抽到时</dt><dd>${formatAge(p.age)}</dd></div><div><dt>还能活</dt><dd>${lifeKnown?ageApprox+formatRemaining(p.remaining):'在世'}</dd></div><div class="life-span ${lifeTier?'rare-life '+lifeRarity:''}"><dt>${lifeKnown?`<button type="button" class="life-rank-trigger" data-life-rank aria-label="一生寿命，查看寿命排名">一生寿命${badge(lifeTier)}</button>`:'一生寿命'}</dt><dd>${lifeKnown?ageApprox+formatAge(p.life):'至今'}</dd></div></dl>
     ${lifeKnown?`<div class="life-line ${lifeTier?lifeRarity:''}" role="progressbar" aria-label="已度过的寿命" aria-valuenow="${Math.round(100*p.age/p.life)}"><i style="width:${(100*p.age/p.life).toFixed(2)}%"></i></div>`: ''}
     ${p.wish?`<p class="wish"><b>此时的愿望</b>「${safe(p.wish)}」</p>`:''}
     ${radarMarkup(p.attributes)}
