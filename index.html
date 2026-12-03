@@ -14623,7 +14623,7 @@ for(const el of document.querySelectorAll('[data-entry]'))el.innerHTML=ENTRY_ICO
 
 /* ---------- market: the shelf resets on each quarter hour ---------- */
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const SHELF_SIZE=12,SHELF_INTERVAL=5*60*1000,SHELF_REFILL_CD=60*1000;
+const SHELF_SIZE=12,SHELF_INTERVAL=5*60*1000;
 const shelfSlot=now=>Math.floor(now/SHELF_INTERVAL);
 const slotKey=now=>'15m#'+shelfSlot(now);
 const SHELF_WEIGHTS=[[30,'normal'],[12,'blue'],[6,'purple'],[2,'gold']];
@@ -14650,12 +14650,9 @@ function marketState(now=Date.now()){
   const slot=slotKey(now);
   const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,baseAt:0,rev:0,emptyAt:0};
   m.rev=m.rev|0;
-  // The shelf never runs dry: an emptied shelf refills itself a minute after the last pack is taken.
-  const empty=m.offers.length>0&&m.claimed.length>=m.offers.length;
-  if(empty&&!m.emptyAt){m.emptyAt=now;storeSave();}
-  const refill=empty&&now-(m.emptyAt||now)>=SHELF_REFILL_CD;
-  if(m.slot!==slot||m.offers.length!==SHELF_SIZE||refill){
-    m.slot=slot;m.emptyAt=0;
+  // An emptied shelf stays empty until the next shelf slot resets it.
+  if(m.slot!==slot||m.offers.length!==SHELF_SIZE){
+    m.slot=slot;
     restock(m);storeSave();
   }
   return m;
