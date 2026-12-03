@@ -11648,7 +11648,7 @@ function storeSave(){
   catch(error){storageIssue=true;console.warn('存档写入失败',error);}
 }
 // The level curve got much steeper, so the odds curve is re-anchored: 30 levels (about 240 packs) now
-// reach the old level-100 odds, and every level past 30 keeps pushing SR/SSR/UR toward 10%/1%/0.1%.
+// reach the old level-100 odds, and every level past 30 keeps pushing SR/SSR/UR upward, past 100 too.
 const LEVEL_START=[40000,10000,400,20,1],LEVEL_FULL=BASE_CARD_WEIGHTS.slice(),LEVEL_REFERENCE=30,LEVEL_CELLS=10,LEVEL_CHARGE=[1,2,5,10,50];
 // Each level costs more than the one before: 10 exp at level 1, 28 by level 10, 208 by level 50, 653 by level 100.
 function levelNeed(lv){const n=Math.max(0,Math.min(9999,lv)-1);return Math.round(10+n*1.6+n*n*.05);}
@@ -11668,11 +11668,18 @@ const HIGH_LEVEL_CURVES=[.10,.01,.001].map((target,i)=>{
   const rate=Math.log1p(-(LEVEL_NEXT_SHARES[tier]-start)/gap);
   return {start,gap,rate};
 });
+// Level 100 is a waypoint, not the ceiling: past it SR/SSR/UR keep climbing toward far-off odds.
+const LEVEL_WAYPOINT=100,LATE_CEILINGS=[.14,.014,.003],LATE_SCALES=[120,120,180];
+function highTierShare(i,lv){
+  const {start,gap,rate}=HIGH_LEVEL_CURVES[i],extra=lv-LEVEL_REFERENCE;
+  if(lv<=LEVEL_WAYPOINT)return start-gap*Math.expm1(rate*extra);
+  const atWaypoint=start-gap*Math.expm1(rate*(LEVEL_WAYPOINT-LEVEL_REFERENCE));
+  return atWaypoint+(LATE_CEILINGS[i]-atWaypoint)*(1-Math.exp(-(lv-LEVEL_WAYPOINT)/LATE_SCALES[i]));
+}
 function levelWeights(lv){
   const weights=originalLevelWeights(lv),extra=lv-LEVEL_REFERENCE;
   if(extra<=0)return weights;
-  const rare=weightShares(weights)[1];
-  const high=HIGH_LEVEL_CURVES.map(({start,gap,rate})=>start-gap*Math.expm1(rate*extra));
+  const rare=weightShares(weights)[1],high=[0,1,2].map(i=>highTierShare(i,lv));
   return [1-rare-high.reduce((sum,p)=>sum+p,0),rare,...high];
 }
 function applyLevel(){BASE_CARD_WEIGHTS.splice(0,5,...levelWeights(save.level.lv));}
