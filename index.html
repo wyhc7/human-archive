@@ -852,6 +852,52 @@ body.fresh .home-entries,body.fresh .tray-wrap,body.fresh .counter,body.fresh .t
 .market-grid .offer.taken.shelf-normal .claim{background:#221b2512;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){.offer:before,.offer:after{animation:none!important}}
 
+/* ---------- mystery shop: any pack, any amount, pay however you feel like ---------- */
+.mystery{margin:26px 0 6px;padding:15px 13px 13px;border-radius:20px;background:linear-gradient(180deg,#fdfbf5,#efe7d7);box-shadow:inset 0 0 0 1px #dccdae,0 16px 26px -20px #3a2a1a8c}
+.mystery h2{margin:0 0 6px;font-size:21px;letter-spacing:.16em}
+.mystery h2:after{background:linear-gradient(90deg,#b98e4c,#b98e4c00)}
+.mystery-lead{margin:0 0 13px;font-size:11.5px;line-height:1.65;letter-spacing:.03em;color:#86745a}
+.mystery-list{max-height:196px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:0 3px 2px 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.m-group-name{margin:0 0 4px;font-size:9.5px;font-weight:750;letter-spacing:.26em;color:#b09a72}
+.m-tabs{display:flex;gap:4px;margin:0 0 9px;overflow-x:auto;padding-bottom:1px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.m-tabs::-webkit-scrollbar{display:none}
+.m-tab{flex:none;height:25px;padding:0 9px;border:0;border-radius:13px;background:#00000000;box-shadow:inset 0 0 0 1px #ded0b6;color:#7a6a52;font:750 11px/1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.m-tab[aria-selected="true"]{background:#241d38;color:#f7efdc;box-shadow:inset 0 0 0 1px #c8a463}
+.m-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.m-pick{height:29px;padding:0 5px;border:0;border-radius:9px;background:#fffdf8;box-shadow:inset 0 0 0 1px #e0d3ba;color:#4c3f2c;font:700 11px/1 system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .15s}
+.m-pick:active{transform:scale(.96)}
+.m-pick[aria-selected="true"]{background:linear-gradient(180deg,#43395f,#241d38);color:#f7efdc;box-shadow:inset 0 0 0 1px #c8a463,0 6px 10px -8px #241d38}
+.m-order{margin-top:13px;padding-top:13px;border-top:1px dashed #d9c9ab;display:flex;flex-direction:column;gap:11px}
+.m-picked{display:flex;align-items:center;gap:12px}
+.m-picked canvas{width:50px;height:68px;display:block;flex:none}
+.m-picked b{display:block;font-size:15px;letter-spacing:.05em;color:#3b3122}
+.m-picked small{display:block;margin-top:4px;font-size:11px;letter-spacing:.03em;color:#86745a;line-height:1.4}
+.m-row{display:flex;align-items:center;gap:8px}
+.m-row-label{font-size:10px;font-weight:750;letter-spacing:.2em;color:#b09a72;flex:none}
+.m-step{width:34px;height:34px;border:0;border-radius:11px;background:#fffdf8;box-shadow:inset 0 0 0 1px #ded0b6;color:#4c3f2c;font:750 17px/1 system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.m-step:active{transform:scale(.93)}
+.m-qty-input{width:56px;height:34px;border:0;border-radius:11px;background:#fffdf8;box-shadow:inset 0 0 0 1px #ded0b6;text-align:center;font:750 14px/1 system-ui,sans-serif;color:#3b3122;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.m-qty-input::-webkit-outer-spin-button,.m-qty-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.m-qty-input:focus{outline:2px solid #b98e4c;outline-offset:1px}
+.m-presets{display:flex;gap:4px;margin-left:auto}
+.m-preset{min-width:32px;height:26px;padding:0 7px;border:0;border-radius:8px;background:#00000000;box-shadow:inset 0 0 0 1px #ded0b6;color:#7a6a52;font:750 11px/1 system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.m-preset[aria-pressed="true"]{background:#241d38;color:#f7efdc;box-shadow:inset 0 0 0 1px #c8a463}
+.m-pays{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.m-pay{height:32px;border:0;border-radius:10px;background:#fffdf8;box-shadow:inset 0 0 0 1px #ded0b6;color:#5c4d36;font:750 12px/1 system-ui,sans-serif;letter-spacing:.06em;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.m-pay:active{transform:scale(.96)}
+.m-pay[aria-checked="true"]{background:linear-gradient(180deg,#43395f,#241d38);color:#f7efdc;box-shadow:inset 0 0 0 1px #c8a463}
+.m-pay-line{margin:0;font-size:11px;line-height:1.5;letter-spacing:.02em;color:#86745a;min-height:17px}
+.m-buy{height:44px;border:0;border-radius:22px;background:linear-gradient(180deg,#43395f,#231c36);color:#f9f1dd;font:750 14px/1 system-ui,sans-serif;letter-spacing:.16em;box-shadow:inset 0 1px 0 #ffffff2e,0 12px 18px -14px #241d38;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.m-buy:active{transform:scale(.975)}
+.m-foot{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:10px;letter-spacing:.06em;color:#a08a63}
+.receipt{touch-action:auto}
+.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #e0d3ba;font-size:12.5px;letter-spacing:.03em}
+.receipt-line span:first-child{color:#86745a}
+.receipt-line b{font-variant-numeric:tabular-nums}
+.receipt-total{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;font-weight:750;letter-spacing:.06em}
+.receipt-qr{margin:14px auto 4px;display:block;width:96px;height:96px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1px #ded0b6}
+.receipt-note{margin:10px 0 0;font-size:11px;line-height:1.65;letter-spacing:.02em;color:#86745a;text-align:center}
+
 /* ===== trophies ===== */
 .home-entries{grid-template-columns:repeat(4,1fr)}
 .entry{gap:6px;font-size:12.5px;letter-spacing:.14em}
@@ -1351,6 +1397,20 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
     <div class="market-free" id="marketFree"></div>
     <div class="market-bar"><p class="market-timer" id="marketTimer"></p><button type="button" class="claim-all" id="claimAll" hidden>全部领取</button></div>
     <div class="market-grid" id="marketGrid"></div>
+    <section class="mystery" id="mysteryShop" aria-labelledby="mysteryTitle">
+      <h2 id="mysteryTitle">神秘商店</h2>
+      <p class="mystery-lead">店主不在。柜台上的卡包你随便挑，付不付钱、怎么付，全看你心情。</p>
+      <div class="m-tabs" id="mysteryTabs" role="tablist" aria-label="卡包分类"></div>
+      <div class="mystery-list" id="mysteryList" role="listbox" aria-label="选择卡包"></div>
+      <div class="m-order">
+        <div class="m-picked"><canvas id="mysteryArt" aria-hidden="true"></canvas><div><b id="mysteryName">基础包</b><small id="mysteryMeta"></small></div></div>
+        <div class="m-row"><span class="m-row-label">数量</span><button type="button" class="m-step" data-step="-1" aria-label="减少一包">−</button><input class="m-qty-input" id="mysteryQty" type="number" inputmode="numeric" min="1" max="99" step="1" value="5" aria-label="购买包数"><button type="button" class="m-step" data-step="1" aria-label="增加一包">+</button><div class="m-presets" id="mysteryPresets"></div></div>
+        <div class="m-row"><span class="m-row-label">付法</span><div class="m-pays" id="mysteryPays" role="radiogroup" aria-label="支付方式"></div></div>
+        <p class="m-pay-line" id="mysteryPayLine"></p>
+        <button type="button" class="m-buy" id="mysteryBuy">下单</button>
+        <p class="m-foot"><span id="mysteryStats"></span><span id="mysteryHint"></span></p>
+      </div>
+    </section>
   </section>
   <section class="market trophy" id="trophyView" hidden aria-labelledby="trophyTitle">
     <h2 id="trophyTitle">奖杯<span class="trophy-count" id="trophyCount"></span></h2>
@@ -11592,7 +11652,7 @@ function readUrPity(value,keys,gifted){
   return keys.some(key=>!gifts.has(key)&&loadPerson(key).tier===4)?-1:0;
 }
 function load(){
-  const fresh={keys:[],favorites:[],pending:null,draws:0,sound:true,guideSeen:false,wishHistory:[],cardWishes:{},drama:dramaState(),packs:{'base:1':BASE_START},baseLimited:true,chests:0,pity:{off:false,boost:0},pitySR:{off:false,boost:0},urPity:0,currentPack:'base:1',market:null,gifted:[],pastLives:{},nameOverrides:{},freeUsed:[],giftDay:null,trophy:null,level:{lv:1,charge:0},parked:{}};
+  const fresh={keys:[],favorites:[],pending:null,draws:0,sound:true,guideSeen:false,wishHistory:[],cardWishes:{},drama:dramaState(),packs:{'base:1':BASE_START},baseLimited:true,chests:0,pity:{off:false,boost:0},pitySR:{off:false,boost:0},urPity:0,currentPack:'base:1',market:null,mystery:null,gifted:[],pastLives:{},nameOverrides:{},freeUsed:[],giftDay:null,trophy:null,level:{lv:1,charge:0},parked:{}};
   try{
     const raw=JSON.parse(localStorage.getItem(STORE));
     if(!raw)return fresh;
@@ -11617,6 +11677,9 @@ function load(){
     const pastLives=Object.fromEntries(Object.entries(raw.pastLives??{}).filter(([key,name])=>present.has(key)&&typeof name==='string').map(([key,name])=>[key,name.slice(0,20)]));
     const nameOverrides=Object.fromEntries(Object.entries(raw.nameOverrides??{}).filter(([key,name])=>present.has(key)&&typeof name==='string').map(([key,name])=>[key,name.slice(0,20)]));
     const gifted=Array.isArray(raw.gifted)?raw.gifted.filter(key=>present.has(key)):[];
+    // the mystery shop remembers the last choice, nothing about it is ever charged
+    const rm2=raw.mystery&&typeof raw.mystery==='object'?raw.mystery:null;
+    const mystery=rm2?{pack:validPackKey(rm2.pack)?rm2.pack:'base:5',qty:Number.isInteger(rm2.qty)?Math.max(1,Math.min(99,rm2.qty)):5,pay:['steal','rob','tab','charm'].includes(rm2.pay)?rm2.pay:'steal',orders:Number.isSafeInteger(rm2.orders)&&rm2.orders>=0?rm2.orders:0,debt:Number.isSafeInteger(rm2.debt)&&rm2.debt>=0?rm2.debt:0}:null;
     const urPity=readUrPity(raw.urPity,keys,gifted);
     // a pre-drawn pack keeps all of its cards, so neither a reload nor a detour can redraw it
     const readPending=p=>validPack(p?.cards)?{cards:p.cards.slice(0,1),queue:validDramaQueue(p.queue),name:typeof p.name==='string'?p.name.slice(0,20):undefined,wishId:p.wishId,pack:validPackKey(p.pack)?p.pack:'base:1',
@@ -11633,7 +11696,7 @@ function load(){
         pending=null;
       }
     }
-    return {keys,favorites,wishHistory,cardWishes,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,drama,packs,currentPack,market,gifted,pastLives,nameOverrides,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity};
+    return {keys,favorites,wishHistory,cardWishes,pending,draws:Number.isSafeInteger(raw.draws)&&raw.draws>=0?raw.draws:0,sound:raw.sound!==false,guideSeen:raw.guideSeen===true,drama,packs,currentPack,market,mystery,gifted,pastLives,nameOverrides,freeUsed,giftDay,trophy,level,parked,baseLimited:true,chests:Number.isSafeInteger(raw.chests)&&raw.chests>=0?raw.chests:0,pity:readPity(raw.pity,.8,keys),pitySR:readPity(raw.pitySR,.5,keys),urPity};
   }catch(error){
     storageIssue=true;
     console.warn('存档读取失败，已使用新存档',error);
@@ -13611,6 +13674,7 @@ function renderMarket(state=marketState()){
   updateClaimAll(state);
   tickMarket();
   updateMarketDot();
+  renderMystery();
 }
 function animateMarketClaim(button,tier){
   const offer=button.closest('.offer');
@@ -13697,6 +13761,114 @@ function claimAllMarket(){
   storeSave();sfx('claim');renderMarket(state);updateMarketDot();
 }
 byId('claimAll').addEventListener('click',()=>claimAllMarket());
+
+/* ---------- mystery shop: every pack on the counter, any amount, any excuse ---------- */
+// Nothing here costs anything. The "payment" only decides which line the shopkeeper mutters.
+const MYSTERY_MAX=99,MYSTERY_PRICE=120;
+const MYSTERY_PAYS=[
+  {key:'steal',name:'偷拿',line:'你把卡包往外套里一塞，店主连头都没抬。'},
+  {key:'rob',name:'抢劫',line:'你举起手机当武器，店主叹了口气，把柜台往前推了推。'},
+  {key:'tab',name:'挂账',line:'记在店主的小本子上。他说反正也没打算收。'},
+  {key:'charm',name:'刷脸',line:'你说咱们是老朋友了。店主盯了你三秒，居然点头了。'},
+];
+const MYSTERY_LISTS={base:['base','africa','asia','europe','americas','oceania'],
+  rare:['rare','superRare','mega','gold','goldFamous','europeFamous','asiaFamous','americasFamous','famous'],
+  era:['ancient','antiquity','medieval','earlymodern','modern'],
+  theme:['kid','youth','elder','women','men','genius','beauty','lucky','strong','happy','warrior'],
+  other:['past','namesake']};
+const mysteryState=()=>save.mystery??={pack:'base:5',qty:5,pay:'steal',orders:0,debt:0};
+// A kind is sold at its natural size: famous packs hold a single card, the mega pack ten.
+const mysteryKey=kind=>PACK_KINDS[kind]?.famous?kind+':1':kind==='mega'?kind+':10':kind+':5';
+let mysterySections=null;
+function mysteryBuild(){
+  if(mysterySections)return mysterySections;
+  const known=new Set(Object.values(MYSTERY_LISTS).flat());
+  const regions=Object.keys(PACK_KINDS).filter(k=>!known.has(k));
+  return mysterySections=[['基础',MYSTERY_LISTS.base],['稀有 · 名人',MYSTERY_LISTS.rare],['年代',MYSTERY_LISTS.era],['地区',regions],['主题',MYSTERY_LISTS.theme],['其它',MYSTERY_LISTS.other]];
+}
+const mysteryPay=key=>MYSTERY_PAYS.find(p=>p.key===key)??MYSTERY_PAYS[0];
+const mysteryTotal=s=>packCards(mysteryKey(String(s.pack).split(':')[0]))*s.qty;
+let mysteryArtKey='',mysteryFilter='all';
+function renderMystery(){
+  const s=mysteryState(),list=byId('mysteryList');
+  if(!list.dataset.built){
+    list.innerHTML=mysteryBuild().map(([name,keys],i)=>keys.length?`<div data-group="${i}"><p class="m-group-name">${name}</p><div class="m-picks">${keys.map(k=>`<button type="button" class="m-pick" role="option" data-kind="${k}" aria-selected="false">${PACK_KINDS[k].name}</button>`).join('')}</div></div>`:'').join('');
+    byId('mysteryTabs').innerHTML=['全部',...mysterySections.map(([name])=>name)].map((name,i)=>`<button type="button" class="m-tab" role="tab" data-filter="${i?i-1:'all'}" aria-selected="false">${name}</button>`).join('');
+    byId('mysteryPresets').innerHTML=[1,5,10,50].map(n=>`<button type="button" class="m-preset" data-preset="${n}" aria-pressed="false">${n}</button>`).join('');
+    byId('mysteryPays').innerHTML=MYSTERY_PAYS.map(p=>`<button type="button" class="m-pay" role="radio" data-pay="${p.key}" aria-checked="false">${p.name}</button>`).join('');
+    list.dataset.built='1';
+  }
+  const kind=String(s.pack).split(':')[0],key=mysteryKey(kind),cards=packCards(key),pay=mysteryPay(s.pay);
+  for(const tab of byId('mysteryTabs').children)tab.setAttribute('aria-selected',String(tab.dataset.filter===mysteryFilter));
+  for(const group of list.children)group.hidden=mysteryFilter!=='all'&&group.dataset.group!==mysteryFilter;
+  for(const button of list.querySelectorAll('[data-kind]'))button.setAttribute('aria-selected',String(button.dataset.kind===kind));
+  for(const button of byId('mysteryPresets').children)button.setAttribute('aria-pressed',String(Number(button.dataset.preset)===s.qty));
+  for(const button of byId('mysteryPays').children)button.setAttribute('aria-checked',String(button.dataset.pay===s.pay));
+  byId('mysteryName').textContent=PACK_KINDS[kind].name;
+  byId('mysteryMeta').textContent=`每包 ${cards} 张 · 一共到手 ${mysteryTotal(s)} 张`;
+  byId('mysteryQty').value=String(s.qty);
+  byId('mysteryPayLine').textContent=pay.line;
+  byId('mysteryBuy').textContent=`拿走 ${s.qty} 包`;
+  byId('mysteryStats').textContent=s.orders?`已光顾 ${s.orders} 次`:'还没开张';
+  byId('mysteryHint').textContent=s.debt?`店主记账 ¥${number(s.debt)}`:'';
+  const art=byId('mysteryArt');
+  if(mysteryArtKey!==key){
+    unmountMiniPack(art);mysteryArtKey=key;art.dataset.mini=key;
+    art.width=100;art.height=136;
+    mountMiniPack(art,key,0,.04);
+  }
+}
+function setMysteryQty(value){
+  const s=mysteryState(),qty=Math.max(1,Math.min(MYSTERY_MAX,Math.round(value)||1));
+  if(qty===s.qty)return renderMystery();
+  s.qty=qty;storeSave();renderMystery();
+}
+function mysteryReceipt(pay,key,qty){
+  const cards=packCards(key),total=cards*qty,s=mysteryState(),kind=String(key).split(':')[0];
+  openDialog('小票',`<div class="receipt">
+    <div class="receipt-line"><span>${PACK_KINDS[kind].name}</span><b>× ${qty} 包</b></div>
+    <div class="receipt-line"><span>每包</span><b>${cards} 张</b></div>
+    <div class="receipt-line"><span>付法</span><b>${pay.name}</b></div>
+    <div class="receipt-line"><span>单号</span><b>No.${String(s.orders).padStart(4,'0')}</b></div>
+    <div class="receipt-total"><span>应付</span><b>¥0</b></div>
+    <p class="receipt-note">${pay.line}<br>${total} 张卡已经放进卡包栏了，回首页拆吧。</p>
+    <div class="share-actions"><button type="button" class="claim" data-close>收下</button></div>
+  </div>`);
+}
+function buyMystery(){
+  const s=mysteryState(),kind=String(s.pack).split(':')[0],key=mysteryKey(kind),qty=s.qty,pay=mysteryPay(s.pay);
+  save.packs[key]=(save.packs[key]??0)+qty;
+  s.orders+=1;
+  if(pay.key==='tab')s.debt+=qty*MYSTERY_PRICE; // written down, never collected
+  if(trophyReady){save.trophy.n.market=tn('market')+qty;checkTrophies();}
+  storeSave();sfx('claim');
+  renderMystery();renderTray();updateMarketDot();
+  mysteryReceipt(pay,key,qty);
+}
+byId('mysteryShop').addEventListener('click',event=>{
+  const tab=event.target.closest('[data-filter]');
+  if(tab){mysteryFilter=tab.dataset.filter;sfx('nav');renderMystery();return;}
+  const pick=event.target.closest('[data-kind]');
+  if(pick){const s=mysteryState();s.pack=mysteryKey(pick.dataset.kind);storeSave();sfx('nav');renderMystery();return;}
+  const step=event.target.closest('[data-step]');
+  if(step)return setMysteryQty(mysteryState().qty+Number(step.dataset.step));
+  const preset=event.target.closest('[data-preset]');
+  if(preset)return setMysteryQty(Number(preset.dataset.preset));
+  const pay=event.target.closest('[data-pay]');
+  if(pay){const s=mysteryState();s.pay=pay.dataset.pay;storeSave();sfx('nav');renderMystery();return;}
+  if(event.target.closest('#mysteryBuy'))buyMystery();
+});
+// Typing is left alone until the field is done, so a half-typed number never snaps back.
+byId('mysteryQty').addEventListener('input',event=>{
+  const digits=event.target.value.replace(/[^\d]/g,'');
+  if(!digits)return;
+  const s=mysteryState(),qty=Math.max(1,Math.min(MYSTERY_MAX,Number(digits)));
+  s.qty=qty;
+  byId('mysteryMeta').textContent=`每包 ${packCards(mysteryKey(String(s.pack).split(':')[0]))} 张 · 一共到手 ${mysteryTotal(s)} 张`;
+  byId('mysteryBuy').textContent=`拿走 ${qty} 包`;
+});
+byId('mysteryQty').addEventListener('blur',()=>{storeSave();renderMystery();});
+
 
 /* ---------- pack tray: the other packs wait in a shallow groove under the pack ---------- */
 const tray=byId('tray'),trayWrap=byId('trayWrap');
