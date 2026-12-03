@@ -309,6 +309,13 @@ h1 .number{background:linear-gradient(100deg,#b98e4c 0%,#f6e6bd 38%,#dcbd84 62%,
 .binder-tabs{display:inline-flex;margin:18px 0 14px;padding:3px;border:1px solid var(--faint);border-radius:18px;background:#ffffff08}
 .binder-tabs button{height:28px;padding:0 16px;border-radius:14px;font-size:12px;letter-spacing:.12em;color:var(--dim);transition:background .25s,color .25s}
 .binder-tabs button[aria-pressed=true]{background:var(--ivory);color:#1a1524;font-weight:750}
+.binder-search{position:relative;margin:0 0 14px}
+.binder-search input{width:100%;height:38px;padding:0 34px 0 14px;border:1px solid var(--faint);border-radius:19px;background:#ffffff0a;color:var(--ink);font-size:13px;letter-spacing:.04em;outline:none;transition:border-color .2s,background .2s}
+.binder-search input::placeholder{color:var(--dim)}
+.binder-search input:focus{border-color:#ffffff40;background:#ffffff12}
+.binder-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.binder-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;border-radius:50%;font-size:16px;line-height:1;color:var(--dim);background:#ffffff10}
+.binder-search-clear:hover{color:var(--ink);background:#ffffff1c}
 .binder-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .binder-card{position:relative;min-width:0;border-radius:14px;background:var(--slab);box-shadow:0 4px 0 var(--edge2),0 16px 22px -12px #000c,inset 0 0 0 1px #ffffff66,inset 1.5px 2px 1px #ffffffd0;container-type:inline-size;animation:tile-in .5s var(--ease) both;animation-delay:calc(var(--i,0) * 35ms)}
 @keyframes tile-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
@@ -380,6 +387,10 @@ h1 .number{background:linear-gradient(100deg,#9a6a22,#d9a94e 40%,#b98432 62%,#8a
 .binder h2{color:var(--ink)}.binder p{color:var(--dim)}
 .binder-tabs{border-color:#221b2514;background:#fff;box-shadow:0 2px 6px #00000014}
 .binder-tabs button{color:var(--dim)}.binder-tabs button[aria-pressed=true]{background:#221b25;color:#fff}
+.binder-search input{border-color:#221b2514;background:#fff;box-shadow:0 2px 6px #00000010;color:#221b25}
+.binder-search input:focus{border-color:#221b2555;background:#fff}
+.binder-search-clear{color:#221b25a6;background:#221b250f}
+.binder-search-clear:hover{color:#221b25;background:#221b251f}
 .tier-filter{display:flex;gap:8px;margin:0 0 16px}
 .tier-filter .rarity{font-size:11.5px;padding:.55em 1em;border-radius:99px;box-shadow:0 2px 5px #0000002e,inset 0 1px 0 #ffffff80;transition:opacity .2s,transform .2s var(--ease)}
 .tier-filter.active .rarity:not([aria-pressed=true]){opacity:.45}
@@ -1333,6 +1344,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
   <section class="binder" id="binderView" hidden aria-labelledby="binderTitle">
     <h2 id="binderTitle">图鉴</h2><p id="binderCount"></p>
     <div class="binder-tabs"><button id="allTab" aria-pressed="true">全部</button><button id="favoritesTab" aria-pressed="false">已收藏</button></div>
+    <div class="binder-search"><input type="search" id="binderSearch" placeholder="搜索姓名或地点" autocomplete="off" enterkeyhint="search" aria-label="搜索卡牌"><button type="button" id="binderSearchClear" class="binder-search-clear" aria-label="清空搜索" hidden>×</button></div>
     <div class="tier-filter" id="tierFilter"></div>
     <div id="binderList" class="binder-list"></div>
     <nav class="pager" id="binderPager" hidden aria-label="翻页"></nav>
@@ -13523,7 +13535,7 @@ function cardGrade({tier,score},key=''){
 const serial=p=>`<span class="serial">NO. ${String(p.id).padStart(String(TOTAL).length,'0')}</span>`;
 const views={home:byId('homeView'),result:byId('resultView'),binder:byId('binderView'),market:byId('marketView'),trophy:byId('trophyView')};
 const stage=byId('stage'),pouch=byId('pouch'),card=byId('personCard'),cardStage=byId('cardStage'),dialog=byId('dialog'),packWrap=byId('packWrap');
-let screen='home',viewed=null,resultSource='home',binderReturn=null,opening=false,binderFilter=false,binderTier=null,binderPage=0,returnFocus=null;
+let screen='home',viewed=null,resultSource='home',binderReturn=null,opening=false,binderFilter=false,binderTier=null,binderPage=0,binderQuery='',returnFocus=null;
 const BINDER_PAGE=20;
 const tierFilter=byId('tierFilter'),tierOfKey=new Map();
 tierFilter.innerHTML=RARITIES.map((rarity,tier)=>`<button type="button" class="rarity ${rarity.key}" data-tier="${tier}" aria-pressed="false">${rarity.key}</button>`).join('');
@@ -14322,6 +14334,12 @@ function renderBinder(){
   const favored=new Set(save.favorites);
   let keys=binderFilter?save.keys.filter(key=>favored.has(key)):save.keys;
   if(binderTier!==null)keys=keys.filter(key=>keyTier(key)===binderTier);
+  const query=binderQuery.trim().toLocaleLowerCase();
+  if(query)keys=keys.filter(key=>{
+    let p;try{p=loadCollectedPerson(key);}catch{return false;}
+    const name=String(nameOf(p)).toLocaleLowerCase(),place=String(p.place??'').toLocaleLowerCase();
+    return name.includes(query)||place.includes(query);
+  });
   tierFilter.classList.toggle('active',binderTier!==null);
   tierFilter.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.tier)===binderTier)));
   byId('allTab').setAttribute('aria-pressed',String(!binderFilter));
@@ -14330,8 +14348,10 @@ function renderBinder(){
   const pages=Math.max(1,Math.ceil(keys.length/BINDER_PAGE));binderPage=Math.min(binderPage,pages-1);
   const pager=byId('binderPager');pager.hidden=pages<=1;
   pager.innerHTML=`<button type="button" data-page="-1" aria-label="上一页" ${binderPage?'':'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span><b>${binderPage+1}</b> / ${pages}</span><button type="button" data-page="1" aria-label="下一页" ${binderPage<pages-1?'':'disabled'}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  const clearButton=byId('binderSearchClear');
+  if(clearButton)clearButton.hidden=!binderQuery;
   if(keys.length===0){
-    list.innerHTML=`<p class="empty">${binderFilter?'暂无收藏':'暂无卡片'}</p>`;
+    list.innerHTML=`<p class="empty">${query?'没有匹配的卡牌':binderFilter?'暂无收藏':'暂无卡片'}</p>`;
     return;
   }
   const end=keys.length-binderPage*BINDER_PAGE,people=keys.slice(Math.max(0,end-BINDER_PAGE),end).reverse().map(loadCollectedPerson);
@@ -14520,6 +14540,9 @@ byId('binderButton').addEventListener('click',()=>{
 });
 byId('allTab').addEventListener('click',()=>{sfx('tick');binderFilter=false;binderPage=0;renderBinder();});
 byId('favoritesTab').addEventListener('click',()=>{sfx('tick');binderFilter=true;binderPage=0;renderBinder();});
+const binderSearch=byId('binderSearch');
+binderSearch.addEventListener('input',()=>{binderQuery=binderSearch.value;binderPage=0;renderBinder();});
+byId('binderSearchClear').addEventListener('click',()=>{sfx('tick');binderSearch.value='';binderQuery='';binderPage=0;renderBinder();binderSearch.focus();});
 tierFilter.addEventListener('click',event=>{
   const button=event.target.closest('[data-tier]');
   if(!button)return;
