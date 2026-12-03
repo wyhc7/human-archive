@@ -931,6 +931,7 @@ body:not([data-screen="home"]) .goal-strip{display:none}
 .level-bar{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:10px}
 .level-bar i{border-radius:3px;background:#221b2516;box-shadow:inset 0 1px 1px #0000001a;transition:background .2s}
 .level-bar i.on{background:linear-gradient(180deg,#f6d67a,#c9963c);box-shadow:inset 0 1px 0 #fff8,0 0 6px #f0c86099}
+.level-bar i.part{background:linear-gradient(90deg,#f6d67a var(--p,0%),#221b2516 var(--p,0%))}
 .level-bar i.pop{animation:cell-pop .32s var(--ease)}
 @keyframes cell-pop{0%{transform:scale(1.9);filter:brightness(2.2)}100%{transform:none}}
 .level-row.up .level-num{animation:level-up .7s var(--ease)}
@@ -11539,7 +11540,7 @@ function load(){
     const market=rm&&Array.isArray(rm.offers)&&rm.offers.length>=1&&rm.offers.length<=24&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<rm.offers.length):[],goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0,rev:Number.isInteger(rm.rev)?rm.rev:0}:null;
     const rt=raw.trophy,cnt=v=>Number.isSafeInteger(v)&&v>=0?v:0,cmap=(o,max)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>k.length<12&&Number.isSafeInteger(v)&&v>=0&&v<max).slice(0,80));
     const trophy=rt&&typeof rt==='object'?{seen:cmap(rt.seen,20),n:rt.n&&typeof rt.n==='object'?cmap(rt.n,1e9):null,legacy:rt.n?undefined:{market:cnt(rt.market),gifts:cnt(rt.gifts),ads:cnt(rt.ads),streak:cnt(rt.streak)},kinds:Array.isArray(rt.kinds)?rt.kinds.filter(k=>typeof k==='string'&&!!PACK_KINDS[k]).slice(0,200):[],day:typeof rt.day==='string'?rt.day.slice(0,12):''}:null;
-    const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0&&raw.level.charge<10?{lv:raw.level.lv,charge:raw.level.charge,tints:Array.isArray(raw.level.tints)?raw.level.tints.slice(0,raw.level.charge).map(t=>Math.max(0,Math.min(4,t|0))):[]}:{lv:1,charge:0,tints:[]};
+    const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0?(function(){const lv=Math.min(9999,raw.level.lv),cap=levelNeed(lv)-1;const tints=Array.isArray(raw.level.tints)?raw.level.tints.slice(0,10).map(t=>Math.max(0,Math.min(4,t|0))):[];while(tints.length<10)tints.push(0);return{lv,charge:Math.min(cap,raw.level.charge),tints,v:raw.level.v===2?2:0};})():{lv:1,charge:0,tints:[],v:2};
     const freeUsed=Array.isArray(raw.freeUsed)?raw.freeUsed.filter(k=>typeof k==='string'&&k.length<20).slice(0,20):[];
     const giftDay=raw.giftDay&&typeof raw.giftDay.day==='string'&&Number.isInteger(raw.giftDay.count)?{day:raw.giftDay.day.slice(0,12),count:Math.max(0,raw.giftDay.count)}:null;
     const pastLives=Object.fromEntries(Object.entries(raw.pastLives??{}).filter(([key,name])=>present.has(key)&&typeof name==='string').map(([key,name])=>[key,name.slice(0,20)]));
@@ -11576,6 +11577,8 @@ function storeSave(){
   catch(error){storageIssue=true;console.warn('存档写入失败',error);}
 }
 const LEVEL_START=[40000,10000,400,20,1],LEVEL_FULL=BASE_CARD_WEIGHTS.slice(),LEVEL_REFERENCE=100,LEVEL_CELLS=10,LEVEL_CHARGE=[1,2,5,10,50];
+// Each level costs more than the one before: 10 exp at level 1, 28 by level 10, 208 by level 50, 653 by level 100.
+function levelNeed(lv){const n=Math.max(0,Math.min(9999,lv)-1);return Math.round(10+n*1.6+n*n*.05);}
 function originalLevelWeights(lv){
   const k=.045,t=(1-Math.exp(-k*(lv-1)))/(1-Math.exp(-k*(LEVEL_REFERENCE-1)));
   return LEVEL_START.map((a,i)=>a**(1-t)*LEVEL_FULL[i]**t);
@@ -11600,7 +11603,8 @@ function levelWeights(lv){
   return [1-rare-high.reduce((sum,p)=>sum+p,0),rare,...high];
 }
 function applyLevel(){BASE_CARD_WEIGHTS.splice(0,5,...levelWeights(save.level.lv));}
-save.level??={lv:1,charge:0};
+if(!save.level)save.level={lv:1,charge:0,tints:[],v:2};
+if(save.level.v!==2){const need=levelNeed(save.level.lv);save.level.charge=Math.min(need-1,Math.round((save.level.charge??0)*need/10));save.level.v=2;storeSave();}
 applyLevel();
 
 // Romanized given and family names by language, for guessing where a typed Latin-letter name comes from.
@@ -12588,9 +12592,8 @@ function packPityProgress(){
 function advancePackPity(progress,tier){
   if(tier===4)save.urPity=-1;
   else if(progress.lv>=LEVEL_REFERENCE&&save.urPity>=0)save.urPity=Math.min(500,save.urPity+1);
-  const charge=progress.charge+LEVEL_CHARGE[tier];
-  progress.lv+=Math.floor(charge/LEVEL_CELLS);
-  progress.charge=charge%LEVEL_CELLS;
+  progress.charge+=LEVEL_CHARGE[tier];
+  while(progress.charge>=levelNeed(progress.lv)){progress.charge-=levelNeed(progress.lv);progress.lv++;}
 }
 function pityAfterPack(people){
   const best=Math.max(...people.map(who=>who.tier));
@@ -13925,17 +13928,33 @@ function renderDock(){
     if(typeof fitDock==='function')requestAnimationFrame(fitDock);}
 
 }
+const levelTipIndex=()=>Math.max(0,Math.min(LEVEL_CELLS-1,Math.floor(levelShown.charge*LEVEL_CELLS/levelNeed(levelShown.lv))));
 function renderLevel(){
   renderDock();renderChest();
-  if(renderLevel.lastLv!==levelShown.lv){renderLevel.lastLv=levelShown.lv;levelNum.textContent=levelShown.lv+' 级';}
-  [...levelBar.children].forEach((cell,i)=>{const on=i<levelShown.charge;cell.classList.toggle('on',on);if(!cellTimers.has(cell)){cell.classList.remove('tint');if(on)paintCell(cell,levelShown.tints[i]??0);else{cell.style.background='';cell.classList.remove('ur');}}});
+  if(renderLevel.lastLv!==levelShown.lv){renderLevel.lastLv=levelShown.lv;levelNum.textContent=levelShown.lv+' 级';levelNum.title='下一级需要 '+number(levelNeed(levelShown.lv))+' 点经验';}
+  const need=levelNeed(levelShown.lv),ratio=Math.min(1,levelShown.charge/need),filled=Math.min(LEVEL_CELLS,Math.floor(ratio*LEVEL_CELLS)),part=ratio*LEVEL_CELLS-filled;
+  [...levelBar.children].forEach((cell,i)=>{
+    const on=i<filled,partial=!on&&i===filled&&part>.001;
+    cell.classList.toggle('on',on);
+    cell.classList.toggle('part',partial);
+    if(!cellTimers.has(cell)){
+      cell.classList.remove('tint');
+      if(on){cell.style.removeProperty('--p');paintCell(cell,levelShown.tints[i]??0);}
+      else if(partial){cell.style.background='';cell.classList.remove('ur');cell.style.setProperty('--p',(part*100).toFixed(1)+'%');}
+      else{cell.style.background='';cell.classList.remove('ur');cell.style.removeProperty('--p');}
+    }
+  });
 }
 // the save moves at once; the bar on screen catches up when the player is home
 function gainExp(tier){
   const L=save.level;L.tints??=[];
   const up=()=>{L.charge=0;L.lv++;L.tints=[];save.chests=(save.chests??0)+1;}; // every level drops a chest
-  for(let n=LEVEL_CHARGE[tier]??0;n>0;n--){if(L.charge>=LEVEL_CELLS)up();L.charge++;L.tints.push(tier);}
-  if(L.charge>=LEVEL_CELLS)up();
+  for(let n=LEVEL_CHARGE[tier]??0;n>0;n--){
+    if(L.charge>=levelNeed(L.lv))up();
+    L.charge++;
+    L.tints[Math.min(LEVEL_CELLS-1,Math.floor((L.charge-1)*LEVEL_CELLS/levelNeed(L.lv)))]=tier;
+  }
+  if(L.charge>=levelNeed(L.lv))up();
   applyLevel();
 }
 const chargeItem=(tier,from,name)=>({tier,from,label:(name??EXP_NAMES[tier])+' exp+'+LEVEL_CHARGE[tier]});
@@ -13947,12 +13966,20 @@ function levelUpFx(){
   ring(cx,cy,'#f6c84e',bar.width*.75,.8);ring(cx,cy,'#8fe07a',bar.width*1.1,1,.08);ring(num.x+num.width/2,num.y+num.height/2,'#ffe9a6',60,.7,.05);
   const splash=byId('levelSplash');splash.textContent=levelShown.lv+' 级';splash.classList.remove('go');void splash.offsetWidth;splash.classList.add('go');
 }
-function levelUnit(tier){ // one cell lights in the colour of what filled it, and turns green a second later
-  if(levelShown.charge>=LEVEL_CELLS){levelShown.charge=0;levelShown.tints=[];levelShown.lv++;[...levelBar.children].forEach(clearTint);renderLevel();levelUpFx();}
-  const cell=levelBar.children[levelShown.charge];levelShown.charge++;levelShown.tints.push(tier);
-  clearTint(cell);cell.classList.add('on','tint');paintCell(cell,tier);
-  cell.classList.remove('pop');void cell.offsetWidth;cell.classList.add('pop');
-  cellTimers.set(cell,setTimeout(()=>{cellTimers.delete(cell);cell.classList.remove('tint');},1000)); // the glow fades, the colour stays
+function levelUnit(tier){ // the bar fills in proportion to the level's rising cost
+  if(levelShown.charge>=levelNeed(levelShown.lv)){levelShown.charge=0;levelShown.tints=[];levelShown.lv++;[...levelBar.children].forEach(clearTint);renderLevel();levelUpFx();}
+  const need=levelNeed(levelShown.lv),before=Math.floor(levelShown.charge*LEVEL_CELLS/need);
+  levelShown.charge++;
+  const after=Math.min(LEVEL_CELLS,Math.floor(levelShown.charge*LEVEL_CELLS/need)),idx=Math.min(LEVEL_CELLS-1,after>before?after-1:before);
+  levelShown.tints[idx]=tier;
+  if(after>before){
+    const cell=levelBar.children[idx];
+    clearTint(cell);cell.classList.remove('part');cell.classList.add('on','tint');paintCell(cell,tier);
+    cell.classList.remove('pop');void cell.offsetWidth;cell.classList.add('pop');
+    cellTimers.set(cell,setTimeout(()=>{cellTimers.delete(cell);cell.classList.remove('tint');},1000)); // the glow fades, the colour stays
+  }
+  renderLevel();
+  return idx;
 }
 const CHARGE_T={burst:.42,gather:.34,hold:.26,depart:.42,fly:.5,gap:.5};
 // card exp rises from the collection entry, trophy exp from the trophy entry
@@ -13995,7 +14022,7 @@ function clearTrophyText(){
 function shownFromSave(){
   const L=save.level;let lv=L.lv,charge=L.charge,tints=(L.tints??=[]).slice();
   const pending=[...chargeQueue,...activeChargeItems,...dockCharges,...fastTrophyItems].filter(item=>!item.credited);
-  for(const item of pending.reverse())for(let n=Math.max(0,(LEVEL_CHARGE[item.tier]??0)-(item.filled??0));n>0;n--){if(charge===0){if(lv<=1)break;lv--;charge=LEVEL_CELLS;tints=Array(LEVEL_CELLS).fill(0);}charge--;tints.pop();}
+  for(const item of pending.reverse())for(let n=Math.max(0,(LEVEL_CHARGE[item.tier]??0)-(item.filled??0));n>0;n--){if(charge===0){if(lv<=1)break;lv--;charge=levelNeed(lv);tints=Array(LEVEL_CELLS).fill(0);}charge--;}
   levelShown.lv=lv;levelShown.charge=charge;levelShown.tints=tints;
 }
 // Trophy rewards are saved by gainExp once. Their fast visuals never block card exp.
@@ -14042,7 +14069,7 @@ function flushTrophyExp(){
     const time=performance.now();
     for(const item of fastTrophyItems){
       const t=(time-item.start)/1000,units=LEVEL_CHARGE[item.tier]??0;
-      const cell=levelBar.children[Math.min(LEVEL_CELLS-1,levelShown.charge>=LEVEL_CELLS?0:levelShown.charge)].getBoundingClientRect(),tx=cell.x+cell.width/2,ty=cell.y+cell.height/2;
+      const cell=levelBar.children[levelTipIndex()].getBoundingClientRect(),tx=cell.x+cell.width/2,ty=cell.y+cell.height/2;
       for(const p of item.parts){
         if(p.done||t<p.leave)continue;
         const k=Math.min(1,(t-p.leave)/(CHARGE_T.fly*.5)),e=easeInOut(k),u=1-e;
@@ -14054,7 +14081,7 @@ function flushTrophyExp(){
         mote(x,y,size,p.color,Math.min(1,k*8),p.star);
       }
       const due=Math.floor(item.arrived/item.parts.length*units+1e-6);
-      while(item.filled<due){item.filled++;levelUnit(item.tier);sfx('cell',(levelShown.charge+LEVEL_CELLS-1)%LEVEL_CELLS);}
+      while(item.filled<due){item.filled++;sfx('cell',levelUnit(item.tier));}
       item.done=item.arrived>=item.parts.length;
     }
     fastTrophyItems=fastTrophyItems.filter(item=>!item.done);
@@ -14086,7 +14113,7 @@ function playCharge(){
     const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now; // real time, so a slow phone does not play it in slow motion
     clock+=dt;take();
     if(screen!=='home'){for(const item of items)expBubbleGone(item,true);activeChargeItems=[];chargeQueue=[];chargeBusy=false;settle();blockForLevel(false);return false;}
-    const tipCell=levelBar.children[Math.min(LEVEL_CELLS-1,levelShown.charge>=LEVEL_CELLS?0:levelShown.charge)].getBoundingClientRect();
+    const tipCell=levelBar.children[levelTipIndex()].getBoundingClientRect();
     const tx=tipCell.x+tipCell.width/2,ty=tipCell.y+tipCell.height/2; // particles home in on the live tip of the bar
     for(const item of items){
       const t=clock-item.start;if(t<0||item.done)continue;
@@ -14123,15 +14150,15 @@ function playCharge(){
       }
       // the bar fills as the stream lands, one cell per share of the motes
       const units=LEVEL_CHARGE[item.tier],due=Math.floor(item.arrived/item.count*units+1e-6);
-      while(item.filled<Math.min(units,due)){item.filled++;levelUnit(item.tier);sfx('cell',(levelShown.charge+LEVEL_CELLS-1)%LEVEL_CELLS);
-        const c=levelBar.children[(levelShown.charge+LEVEL_CELLS-1)%LEVEL_CELLS].getBoundingClientRect();
+      while(item.filled<Math.min(units,due)){item.filled++;const idx=levelUnit(item.tier);sfx('cell',idx);
+        const c=levelBar.children[idx].getBoundingClientRect();
         emit(c.x+c.width/2,c.y+c.height/2,6,{colors:EXP_SHADES[item.tier],spread:TAU,speed:[40,140],life:[.25,.5],size:[1,2.4],gravity:40,drag:3});}
       if(item.el&&item.parts.every(p=>p.done||p.fx!==undefined))expBubbleGone(item); // the bubble fades once its last mote has left
       if(item.arrived>=item.count){while(item.filled<units){item.filled++;levelUnit(item.tier);}item.done=true;expBubbleGone(item);}
     }
     // the bar is full: the level-up and its window come at once, without waiting for the rest of the exp
-    if(levelShown.charge>=LEVEL_CELLS&&save.level.lv>levelShown.lv&&!levelSoon)levelSoon=setTimeout(()=>{
-      levelSoon=null;if(screen!=='home'||levelShown.charge<LEVEL_CELLS)return;
+    if(levelShown.charge>=levelNeed(levelShown.lv)&&save.level.lv>levelShown.lv&&!levelSoon)levelSoon=setTimeout(()=>{
+      levelSoon=null;if(screen!=='home'||levelShown.charge<levelNeed(levelShown.lv))return;
       levelShown.charge=0;levelShown.tints=[];levelShown.lv++;[...levelBar.children].forEach(clearTint);renderLevel();levelUpFx();
       levelFrom??=levelShown.lv-1;levelUpDialog();levelFrom=levelShown.lv;
     },250);
