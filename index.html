@@ -787,6 +787,9 @@ input.gift-input{height:46px;text-transform:none}
   background:linear-gradient(180deg,#e6dfd2,#f2ede4 55%,#ece5d8);
   box-shadow:inset 0 6px 10px -4px #6b5a4466,inset 0 -2px 3px #ffffffcc,inset 0 0 0 1px #d4c8b2,0 1px 0 #ffffff;transform:perspective(700px) rotateX(16deg);transform-origin:50% 100%}
 .tray{position:relative;max-width:100%;min-width:0;background:none;box-shadow:none;transform:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+.tray.tray-scrollable{cursor:grab}
+.tray.tray-drag{cursor:grabbing;scroll-behavior:auto;user-select:none;-webkit-user-select:none}
+.tray.tray-drag .tray-pack{pointer-events:none}
 .tray-wrap{perspective:none}
 
 .dialog-body .share-sub{margin:-6px 0 12px;text-align:center;font-size:12px;color:#7a7080}
@@ -13721,8 +13724,10 @@ function renderTray(){
   }
   // No warming/texture upload/thumbnail reconstruction just because the player returns home.
   if(added)warmPackLabels(ownedPacks());
-  renderPile();kickMini();
+  renderPile();kickMini();syncTrayCursor();
 }
+function syncTrayCursor(){tray.classList.toggle('tray-scrollable',tray.scrollWidth>tray.clientWidth+1);}
+addEventListener('resize',syncTrayCursor);
 // how many of the floating pack are left, shown beside it
 function renderPile(){
   const key=save.currentPack,total=shownCount(key),chip=byId('pileCount');
@@ -13735,8 +13740,37 @@ function syncCurrentPack(){
   if(pack3d.packKey!==save.currentPack){pack3d.packKey=save.currentPack;paintPackTextures();wakePack();}
   renderTray();
 }
+/* ---------- drag the tray sideways with a mouse (touch already pans natively) ---------- */
+let trayDrag=null,trayDragEnd=0;
+const TRAY_SLOP=8;
+function stopTrayDrag(){
+  if(!trayDrag)return;
+  if(trayDrag.moved)trayDragEnd=performance.now();
+  tray.classList.remove('tray-drag');
+  try{if(tray.hasPointerCapture(trayDrag.id))tray.releasePointerCapture(trayDrag.id);}catch(e){}
+  trayDrag=null;
+}
+tray.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='mouse'||event.button!==0)return;
+  if(tray.scrollWidth<=tray.clientWidth+1)return;
+  trayDrag={id:event.pointerId,x:event.clientX,left:tray.scrollLeft,moved:false};
+});
+tray.addEventListener('pointermove',event=>{
+  if(!trayDrag||event.pointerId!==trayDrag.id)return;
+  const dx=event.clientX-trayDrag.x;
+  if(!trayDrag.moved){
+    if(Math.abs(dx)<TRAY_SLOP)return;
+    trayDrag.moved=true;tray.classList.add('tray-drag');
+    try{tray.setPointerCapture(event.pointerId);}catch(e){}
+  }
+  event.preventDefault();
+  tray.scrollLeft=trayDrag.left-dx;
+});
+document.addEventListener('pointerup',event=>{if(trayDrag&&event.pointerId===trayDrag.id)stopTrayDrag();});
+document.addEventListener('pointercancel',event=>{if(trayDrag&&event.pointerId===trayDrag.id)stopTrayDrag();});
 let swapping=false;
 tray.addEventListener('click',event=>{
+  if(performance.now()-trayDragEnd<250){trayDragEnd=0;return;} // the click that ends a sideways drag must not switch packs
   const item=event.target.closest('[data-pack]');
   if(!item||swapping||opening||grip||progress>0)return;
   const key=item.dataset.pack,old=save.currentPack,trayCanvas=item.querySelector('canvas');
