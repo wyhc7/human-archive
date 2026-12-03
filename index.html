@@ -10089,6 +10089,7 @@ const FOILS={
   blue:[['#bfe0ff','#5b93f0','#1f4db8','#7fb4ff','#cfe8ff','#3f73d8'],'#0f2a6e'],
   purple:[['#e2c8ff','#9a63ee','#4a1ba6','#b488fa','#ecd8ff','#7038d0'],'#2a0d5e'],
   gold:[['#ffe9a0','#eab53a','#a66a08','#f2cc5e','#ffefb8','#c98a18'],'#4a2c05'],
+  diamond:[['#fbffff','#b8ecff','#398fc4','#e2f9ff','#ffffff','#7cc9e8'],'#08303f'],
 };
 const JEWEL_PACKS=new Set(['superRare','mega','gold']);
 function packLook(key){
@@ -10235,15 +10236,16 @@ const FAMOUS_REGION_EMBLEMS={
   americas:'M-10-9L-4-11 3-9 6-11 9-8 5-6 3-2-1 0 2 2 2 4-2 2-6-2-8-5Z M2 3L7 3 10 6 7 9 5 11 3 10 3 7 1 5Z',
 };
 function paintFamousEmblem(ctx,kind){
-  const gold=kind.shelf==='gold',rim=gold?'#fff0b1':'#ebd7ff',ink=gold?'#4a2c05':'#2a0d5e';
+  const diamond=kind.shelf==='diamond',gold=kind.shelf==='gold';
+  const rim=diamond?'#e4fbff':gold?'#fff0b1':'#ebd7ff',ink=diamond?'#08303f':gold?'#4a2c05':'#2a0d5e';
   ctx.save();ctx.translate(52,63);
   const field=ctx.createRadialGradient(-8,-11,3,0,0,30);
-  field.addColorStop(0,gold?'#9b5815':'#6938a3');field.addColorStop(1,ink);
+  field.addColorStop(0,diamond?'#2f8fae':gold?'#9b5815':'#6938a3');field.addColorStop(1,ink);
   ctx.fillStyle=field;ctx.strokeStyle=rim;ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(0,0,29,0,TAU);ctx.fill();ctx.stroke();
   ctx.lineWidth=.55;ctx.beginPath();ctx.arc(0,0,25.8,0,TAU);ctx.stroke();
   const relief=ctx.createLinearGradient(-12,-19,13,20);
-  relief.addColorStop(0,'#ffffff');relief.addColorStop(.44,rim);relief.addColorStop(1,gold?'#cd8c35':'#a171e8');
+  relief.addColorStop(0,'#ffffff');relief.addColorStop(.44,rim);relief.addColorStop(1,diamond?'#79cfe8':gold?'#cd8c35':'#a171e8');
   ctx.fillStyle=relief;
   ctx.beginPath();
   ctx.moveTo(-16,18);ctx.quadraticCurveTo(-14,12,-6,9);ctx.lineTo(-5,3);
@@ -11144,14 +11146,17 @@ PACK_KINDS.rare.shelf='blue';PACK_KINDS.gold.shelf='gold';PACK_KINDS.past.shelf=
 const FAMOUS_PACK_ODDS={regularTiers:[1,2,3],urChance:.01};
 for(const [key,name,region] of [
   ['goldFamous','黄金名人包',null],
+  ['diamondFamous','钻石名人包',null],
   ['europeFamous','欧洲名人包','europe'],
   ['asiaFamous','亚洲名人包','asia'],
   ['americasFamous','美洲名人包','americas'],
   ['famous','名人包',null],
 ]){
-  const gold=key==='goldFamous';
+  const gold=key==='goldFamous',diamond=key==='diamondFamous';
   PACK_KINDS[key]={name,region,groups:region?PACK_KINDS[region].groups:null,
-    shelf:gold?'gold':'purple',famous:gold?{regularTiers:[3],urChance:.05}:FAMOUS_PACK_ODDS};
+    shelf:diamond?'diamond':gold?'gold':'purple',
+    // the diamond pack holds nothing but UR: UrChance 1 leaves the regular tiers unreachable
+    famous:diamond?{regularTiers:[],urChance:1}:gold?{regularTiers:[3],urChance:.05}:FAMOUS_PACK_ODDS};
 }
 const packKind=key=>PACK_KINDS[String(key).split(':')[0]]??PACK_KINDS.base;
 const packCards=key=>Number(String(key).split(':')[1])||1;
@@ -11204,7 +11209,8 @@ function drawFamousPack(kind,rng=Math.random){
     });
   }
   const {ur,regular}=FAMOUS_PACK_POOLS.get(kind);
-  const pool=rng()<kind.famous.urChance?ur:regular;
+  const drawn=rng()<kind.famous.urChance?ur:regular;
+  const pool=drawn.length?drawn:ur;
   // Choose a person first, then an age from that person's eligible age ranges.
   const {identity,ages,months}=pool[Math.floor(rng()*pool.length)];
   let offset=Math.floor(rng()*months);
@@ -13772,7 +13778,7 @@ const MYSTERY_PAYS=[
   {key:'charm',name:'刷脸',line:'你说咱们是老朋友了。店主盯了你三秒，居然点头了。'},
 ];
 const MYSTERY_LISTS={base:['base','africa','asia','europe','americas','oceania'],
-  rare:['rare','superRare','mega','gold','goldFamous','europeFamous','asiaFamous','americasFamous','famous'],
+  rare:['rare','superRare','mega','gold','goldFamous','diamondFamous','europeFamous','asiaFamous','americasFamous','famous'],
   era:['ancient','antiquity','medieval','earlymodern','modern'],
   theme:['kid','youth','elder','women','men','genius','beauty','lucky','strong','happy','warrior'],
   other:['past','namesake']};
