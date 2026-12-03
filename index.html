@@ -1226,6 +1226,28 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
 .shared-dock .gift-button[hidden]{display:none!important}
 @media(max-width:360px){.shared-dock .home-foot{gap:3px}.shared-dock .home-foot .foot-left{gap:4px}.shared-dock .lang-button:not(.gift-button){max-width:84px}.shared-dock .gift-button{padding:0 6px 0 4px;font-size:11px}.shared-dock .entry{gap:3px;padding:0 3px}.shared-dock .entry-icon,.shared-dock .entry-icon svg{width:18px;height:18px}}
 
+
+/* ---------- bulk open & market claim-all ---------- */
+.bulk-row{position:absolute;left:50%;bottom:6px;z-index:5;display:flex;justify-content:center;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%)}
+.bulk-open{height:32px;padding:0 22px;border:0;border-radius:16px;font-size:12px;font-weight:750;letter-spacing:.18em;text-indent:.18em;color:#f6ecd6;
+  background:linear-gradient(180deg,#423a5e,#221c34);box-shadow:inset 0 0 0 1px #d9b97a55,inset 0 1px 0 #ffffff26,0 8px 18px -14px #1d1830;transition:transform .18s var(--ease)}
+.bulk-open:active{transform:scale(.96)}
+.bulk-open b{font-weight:800;color:#f3d79a;font-variant-numeric:tabular-nums;letter-spacing:0;text-indent:0}
+.bulk-open[disabled]{opacity:.5}
+.claim-all{flex:none;height:30px;padding:0 16px;border:0;border-radius:15px;font-size:12px;font-weight:750;letter-spacing:.1em;color:#f8f1e1;
+  background:linear-gradient(180deg,#3b3354,#211b33);box-shadow:inset 0 0 0 1px #d9b97a66,inset 0 1px 0 #ffffff26,0 6px 12px -8px #1d1830;transition:transform .18s var(--ease)}
+.claim-all:active{transform:scale(.96)}
+.claim-all[hidden]{display:none}
+.bulk-report{display:flex;flex-direction:column;gap:12px}
+.bulk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bulk-stats div{padding:12px 6px;border-radius:12px;background:#f7f2e6;text-align:center}
+.bulk-stats b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;color:#2b2338}
+.bulk-stats span{font-size:11px;letter-spacing:.14em;color:#8a7f6b}
+.bulk-tiers{display:flex;flex-wrap:wrap;gap:8px}
+.bulk-tiers i{font-style:normal;padding:5px 10px;border-radius:9px;font-size:12px;font-weight:750;background:#efe7d6;color:#4a3f2c;font-variant-numeric:tabular-nums}
+.bulk-best{display:flex;flex-direction:column;gap:6px;margin:0;font-size:13px;line-height:1.5;color:#3d3324}
+.bulk-best div{display:flex;align-items:center;gap:8px}
+.bulk-best .rarity{flex:none}
 </style>
 
 <link rel="canonical" href="https://100bcards.com/">
@@ -1287,6 +1309,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
           <i class="hint" aria-hidden="true"></i>
         </button>
       </div>
+      <div class="bulk-row" id="bulkRow" hidden><button type="button" class="bulk-open" id="bulkOpen"><span id="bulkOpenLabel">一键开完</span></button></div>
     </div>
     <div class="tray-wrap" id="trayWrap" hidden><div class="tray-shell"><div class="tray" id="tray" role="list" aria-label="我的卡包"></div></div></div>
   </section>
@@ -1300,7 +1323,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
   <section class="market" id="marketView" hidden aria-labelledby="marketTitle">
     <h2 id="marketTitle">市场</h2>
     <div class="market-free" id="marketFree"></div>
-    <div class="market-bar"><p class="market-timer" id="marketTimer"></p></div>
+    <div class="market-bar"><p class="market-timer" id="marketTimer"></p><button type="button" class="claim-all" id="claimAll" hidden>全部领取</button></div>
     <div class="market-grid" id="marketGrid"></div>
   </section>
   <section class="market trophy" id="trophyView" hidden aria-labelledby="trophyTitle">
@@ -11497,7 +11520,7 @@ function load(){
     if(raw.baseLimited!==true)packs['base:1']=BASE_START; // the basic pack used to be endless: every player starts the limited version with ten
     const currentPack=validPackKey(raw.currentPack)&&packs[raw.currentPack]?raw.currentPack:(Object.keys(packs)[0]??'base:1');
     const rm=raw.market,str=v=>typeof v==='string'?v.slice(0,24):'';
-    const market=rm&&Array.isArray(rm.offers)&&rm.offers.length===6&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0}:null;
+    const market=rm&&Array.isArray(rm.offers)&&rm.offers.length>=1&&rm.offers.length<=24&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<rm.offers.length):[],goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0,rev:Number.isInteger(rm.rev)?rm.rev:0,emptyAt:Number.isFinite(rm.emptyAt)?rm.emptyAt:0}:null;
     const rt=raw.trophy,cnt=v=>Number.isSafeInteger(v)&&v>=0?v:0,cmap=(o,max)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>k.length<12&&Number.isSafeInteger(v)&&v>=0&&v<max).slice(0,80));
     const trophy=rt&&typeof rt==='object'?{seen:cmap(rt.seen,20),n:rt.n&&typeof rt.n==='object'?cmap(rt.n,1e9):null,legacy:rt.n?undefined:{market:cnt(rt.market),gifts:cnt(rt.gifts),ads:cnt(rt.ads),streak:cnt(rt.streak)},kinds:Array.isArray(rt.kinds)?rt.kinds.filter(k=>typeof k==='string'&&!!PACK_KINDS[k]).slice(0,200):[],day:typeof rt.day==='string'?rt.day.slice(0,12):''}:null;
     const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0&&raw.level.charge<10?{lv:raw.level.lv,charge:raw.level.charge,tints:Array.isArray(raw.level.tints)?raw.level.tints.slice(0,raw.level.charge).map(t=>Math.max(0,Math.min(4,t|0))):[]}:{lv:1,charge:0,tints:[]};
@@ -14221,6 +14244,76 @@ function finishPack(){
   },motion.matches?45:470);
   try{burstFx(rect,best);sfx('burst',best);}catch(e){console.warn('Pack burst interrupted',e);}
 }
+/* ---------- bulk open: empty the current stack without replaying the tear ---------- */
+function addChargeBulk(tiers){for(const tier of tiers)gainExp(tier);} // levels and chests land at once; no floating-exp backlog
+function packBulkOnce(key){
+  const pityProgress=packPityProgress(),total=packCards(key),people=[];
+  for(let n=0;n<total;n++){
+    const next=drawFromPack(key,save.drama,pityProgress.lv);
+    const who=availableWish(next.person,new Set(save.wishHistory));
+    collectCard(who,next.queue);advancePackPity(pityProgress,who.tier);people.push(who);
+  }
+  save.draws++;trophyDay();
+  if(save.packs[key]){save.packs[key]--;if(!save.packs[key])delete save.packs[key];}
+  trophyOnPack(key,people);pityAfterPack(people);addChargeBulk(people.map(p=>p.tier));
+  return people;
+}
+function settlePendingBulk(){
+  if(!pending||!save.pending)return [];
+  const packKey=save.pending?.pack??save.currentPack,total=packCards(packKey);
+  const pityProgress=packPityProgress(),rest=save.pending?.rest;
+  let person=pending;const people=[];
+  const collect=(who,queue)=>{collectCard(who,queue);advancePackPity(pityProgress,who.tier);};
+  if(save.pending?.name&&packKey.split(':')[0]==='past'){(save.pastLives??={})[personKey(person)]=save.pending.name;pastName='';}
+  if(save.pending?.name&&packKey.split(':')[0]==='namesake'){(save.nameOverrides??={})[personKey(person)]=save.pending.name;person={...person,name:save.pending.name};pastName='';}
+  save.draws++;trophyDay();
+  collect(person,save.pending?.queue??save.drama.queue);people.push(person);
+  if(rest)for(const card of rest){const who=applyWish(loadPerson(card.key),card.wishId);collect(who,card.queue);people.push(who);}
+  else for(let n=1;n<total;n++){const next=drawFromPack(packKey,save.drama,pityProgress.lv);const who=availableWish(next.person,new Set(save.wishHistory));collect(who,next.queue);people.push(who);}
+  if(save.packs[packKey]){save.packs[packKey]--;if(!save.packs[packKey])delete save.packs[packKey];}
+  save.pending=null;pending=null;
+  trophyOnPack(packKey,people);pityAfterPack(people);addChargeBulk(people.map(p=>p.tier));
+  return people;
+}
+function runBulkOpen(){
+  const key=save.currentPack,before=new Set(save.keys),all=[];
+  let opened=0;
+  if(pending&&(save.pending?.pack??key)===key){all.push(...settlePendingBulk());opened++;}
+  let guard=0;
+  while(save.packs[key]>0&&guard++<20000){all.push(...packBulkOnce(key));opened++;}
+  storeSave();counters();checkTrophies();
+  syncCurrentPack();renderPile();
+  const fresh=all.filter(who=>!before.has(personKey(who))).length;
+  const tiers=[0,0,0,0,0];for(const who of all)tiers[who.tier]++;
+  const best=[...all].sort((a,b)=>b.tier-a.tier).slice(0,6);
+  const chips=[4,3,2,1,0].filter(t=>tiers[t]).map(t=>`<i>${RARITIES[t].key} ×${tiers[t]}</i>`).join('');
+  openDialog('开包战报',`<div class="bulk-report">
+    <p class="gift-lead">${packKind(key).name} · 一口气开了 ${opened} 包</p>
+    <div class="bulk-stats"><div><b>${all.length}</b><span>卡片</span></div><div><b>${fresh}</b><span>新收录</span></div><div><b>${tiers[3]+tiers[4]}</b><span>SSR 以上</span></div></div>
+    <div class="bulk-tiers">${chips}</div>
+    ${best.length?`<p class="bulk-best">${best.map(who=>`<div>${who.tier?badge(who.tier):'<span class="rarity N">N</span>'}<span>${who.name}</span></div>`).join('')}</p>`:''}
+    <div class="share-actions"><button type="button" class="claim" data-close>收下</button></div>
+  </div>`);
+}
+function bulkOpenCurrent(){
+  if(opening||swapping||grip||chestBusy||dialog.open)return;
+  if(namePackKind()){
+    openDialog('批量开包','<p class="gift-lead">名字包要一个一个输名字，没法一口气开完。剩下的请单张开吧。</p><div class="share-actions"><button type="button" class="claim" data-close>知道了</button></div>');
+    return;
+  }
+  if(!(save.packs[save.currentPack]>0)&&!pending)return;
+  const button=byId('bulkOpen');
+  if(button.disabled)return;
+  dismissGuide();
+  button.disabled=true;
+  // Let the button paint its pressed state before the loop blocks the thread.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    try{runBulkOpen();}catch(error){console.warn('Bulk open interrupted',error);recoverPackInput();}
+    finally{button.disabled=false;}
+  }));
+}
+byId('bulkOpen').addEventListener('click',bulkOpenCurrent);
+dialog.addEventListener('click',event=>{if(event.target.closest('[data-close]'))dialog.close();});
 function updateBinderCount(){
   byId('binderCount').textContent=`已收录 ${number(save.keys.length)} 张卡 · ${number(save.favorites.length)} 张已收藏`;
 }
@@ -14530,7 +14623,7 @@ for(const el of document.querySelectorAll('[data-entry]'))el.innerHTML=ENTRY_ICO
 
 /* ---------- market: the shelf resets on each quarter hour ---------- */
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const SHELF_INTERVAL=15*60*1000;
+const SHELF_SIZE=12,SHELF_INTERVAL=5*60*1000,SHELF_REFILL_CD=60*1000;
 const shelfSlot=now=>Math.floor(now/SHELF_INTERVAL);
 const slotKey=now=>'15m#'+shelfSlot(now);
 const SHELF_WEIGHTS=[[30,'normal'],[12,'blue'],[6,'purple'],[2,'gold']];
@@ -14539,7 +14632,7 @@ const SHELF_TIER={normal:0,blue:1,purple:2,gold:3};
 const shelfOf=key=>packKind(key).shelf??'normal';
 function rollShelf(){
   const offers=[],used=new Set();
-  for(let i=0;i<6;i++){
+  for(let i=0;i<SHELF_SIZE;i++){
     const cat=weighted(SHELF_WEIGHTS,Math.random);
     const pool=shelfKinds(cat),unused=pool.filter(k=>!used.has(k));
     // Reuse a kind once this tier has run out of distinct packs.
@@ -14551,11 +14644,20 @@ function rollShelf(){
 }
 function restock(market){
   market.offers=rollShelf();market.claimed=[];
+  market.rev=(market.rev|0)+1;
 }
 function marketState(now=Date.now()){
   const slot=slotKey(now);
-  const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,baseAt:0};
-  if(m.slot!==slot||m.offers.length!==6){m.slot=slot;restock(m);storeSave();}
+  const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,baseAt:0,rev:0,emptyAt:0};
+  m.rev=m.rev|0;
+  // The shelf never runs dry: an emptied shelf refills itself a minute after the last pack is taken.
+  const empty=m.offers.length>0&&m.claimed.length>=m.offers.length;
+  if(empty&&!m.emptyAt){m.emptyAt=now;storeSave();}
+  const refill=empty&&now-(m.emptyAt||now)>=SHELF_REFILL_CD;
+  if(m.slot!==slot||m.offers.length!==SHELF_SIZE||refill){
+    m.slot=slot;m.emptyAt=0;
+    restock(m);storeSave();
+  }
   return m;
 }
 // Legacy saves claimed one gold pack per ten levels, so recover the last milestone earned.
@@ -14586,7 +14688,7 @@ setInterval(()=>{if(screen==='home')updateMarketDot();},60000);
 let marketTimer=0;
 function tickMarket(){
   const now=Date.now(),m=marketState(now);
-  if(byId('marketGrid').dataset.slot!==m.slot){renderMarket(m);return;}
+  if(byId('marketGrid').dataset.slot!==m.slot||byId('marketGrid').dataset.rev!==String(m.rev|0)){renderMarket(m);return;}
   const shelfEnd=(shelfSlot(now)+1)*SHELF_INTERVAL;
   const pad=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':');
   byId('marketTimer').innerHTML=`货架重置 <b>${pad(Math.ceil((shelfEnd-now)/1000))}</b>`;
@@ -14612,12 +14714,13 @@ function renderMarket(state=marketState()){
   free.innerHTML=`<div class="offer free famous-offer${gold?' locked':''}"><div class="offer-pack"><canvas data-mini="${MARKET_FREE}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">${packKind(MARKET_FREE).name}</div><p class="market-timer free-timer" id="freeTimer">${goldNeed(state)}级可免费领取</p><button type="button" class="claim" data-free ${gold?'disabled':''}>${FREE_CLAIM_LABEL}</button></div></div>`;
   mountMiniPack(free.querySelector('canvas'),MARKET_FREE,.4,-.05);
   renderBaseOffer();
-  grid.dataset.slot=state.slot;
+  grid.dataset.slot=state.slot;grid.dataset.rev=String(state.rev|0);
   grid.innerHTML=state.offers.map((key,i)=>{
     const taken=state.claimed.includes(i),kind=packKind(key);
     return `<div class="offer shelf-${shelfOf(key)}${kind.famous?' famous-offer':''}${taken?' taken':''}" style="--i:${i}"><div class="offer-pack"><canvas data-mini="${key}" aria-hidden="true"></canvas></div><div class="offer-name">${kind.name}</div><button type="button" class="claim" data-claim="${i}" ${taken?'disabled':''}>${taken?'已领取':'领取'}</button></div>`;
   }).join('');
   grid.querySelectorAll('[data-mini]').forEach((c,i)=>mountMiniPack(c,c.dataset.mini,i*1.3,i%2?.06:-.06));
+  updateClaimAll(state);
   tickMarket();
   updateMarketDot();
 }
@@ -14680,6 +14783,33 @@ byId('marketView').addEventListener('click',event=>{
   updateMarketDot();
 });
 
+function marketClaimable(state){
+  return (goldTaken(state)?0:1)+(baseLeft(state)?0:1)+state.offers.length-state.claimed.length;
+}
+function updateClaimAll(state=marketState()){
+  const button=byId('claimAll');if(!button)return;
+  const n=marketClaimable(state);
+  button.hidden=n<1;
+  button.textContent=n>1?`全部领取 ${n}`:'全部领取';
+}
+function claimAllMarket(){
+  const state=marketState();
+  let n=0;
+  if(!goldTaken(state)){state.goldClaimLevel=goldNeed(state);save.packs[MARKET_FREE]=(save.packs[MARKET_FREE]??0)+1;n++;}
+  if(!baseLeft(state)){state.baseAt=Date.now();save.packs[BASE_GIFT]=(save.packs[BASE_GIFT]??0)+BASE_GIFT_N;n++;}
+  state.offers.forEach((key,i)=>{
+    if(state.claimed.includes(i))return;
+    state.claimed.push(i);
+    const kind=key.split(':')[0];
+    if((kind==='past'||kind==='namesake')&&!save.freeUsed.includes(kind))save.freeUsed.push(kind);
+    save.packs[key]=(save.packs[key]??0)+1;n++;
+  });
+  if(!n){updateClaimAll(state);return;}
+  if(trophyReady){save.trophy.n.market=tn('market')+n;checkTrophies();} // every claimed pack counts toward the trophy
+  storeSave();sfx('claim');renderMarket(state);updateMarketDot();
+}
+byId('claimAll').addEventListener('click',()=>claimAllMarket());
+
 /* ---------- pack tray: the other packs wait in a shallow groove under the pack ---------- */
 const tray=byId('tray'),trayWrap=byId('trayWrap');
 var chestIncoming={}; // packs out of a chest that are still in the air
@@ -14721,6 +14851,8 @@ function renderTray(){
 function renderPile(){
   const key=save.currentPack,total=shownCount(key),chip=byId('pileCount');
   chip.hidden=false;if(chip.textContent!=='×'+total)chip.textContent='×'+total;stage.classList.toggle('no-packs',total<1);
+  const row=byId('bulkRow'),label=byId('bulkOpenLabel');
+  if(row&&label){row.hidden=total<1;if(total>0)label.innerHTML=`一键开完 <b>×${total}</b>`;}
 }
 function syncCurrentPack(){
   if(!save.packs[save.currentPack]){const next=ownedPacks()[0]??'base:1';if(next!==save.currentPack){save.currentPack=next;storeSave();}} // the next pack in the tray takes the empty spot
