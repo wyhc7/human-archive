@@ -1270,6 +1270,7 @@ html.tab-layout #frame>main>section:not(#homeView){flex-shrink:0;padding-top:12p
 .bulk-best{display:flex;flex-direction:column;gap:6px;margin:0;font-size:13px;line-height:1.5;color:#3d3324}
 .bulk-best div{display:flex;align-items:center;gap:8px}
 .bulk-best .rarity{flex:none}
+.bulk-note{margin:0;font-size:11px;letter-spacing:.06em;color:#9a8b70}
 </style>
 
 <link rel="canonical" href="https://100bcards.com/">
@@ -13092,13 +13093,13 @@ function runBulkOpen(){
   syncCurrentPack();renderPile();
   const fresh=all.filter(who=>!before.has(personKey(who))).length;
   const tiers=[0,0,0,0,0];for(const who of all)tiers[who.tier]++;
-  const best=[...all].sort((a,b)=>b.tier-a.tier).slice(0,6);
+  const best=[...all].sort((a,b)=>(b.tier-a.tier)||((b.score|0)-(a.score|0))).slice(0,6);
   const chips=[4,3,2,1,0].filter(t=>tiers[t]).map(t=>`<i>${RARITIES[t].key} ×${tiers[t]}</i>`).join('');
   openDialog('开包战报',`<div class="bulk-report">
     <p class="gift-lead">${packKind(key).name} · 一口气开了 ${opened} 包</p>
     <div class="bulk-stats"><div><b>${all.length}</b><span>卡片</span></div><div><b>${fresh}</b><span>新收录</span></div><div><b>${tiers[3]+tiers[4]}</b><span>SSR 以上</span></div></div>
     <div class="bulk-tiers">${chips}</div>
-    ${best.length?`<p class="bulk-best">${best.map(who=>`<div>${who.tier?badge(who.tier):'<span class="rarity N">N</span>'}<span>${who.name}</span></div>`).join('')}</p>`:''}
+    ${best.length?`<div class="bulk-best">${best.map(who=>`<div>${who.tier?badge(who.tier):'<span class="rarity N">N</span>'}<span>${who.name}</span></div>`).join('')}</div>${all.length>best.length?`<p class="bulk-note">只列出最好的 ${best.length} 张</p>`:''}`:''}
     <div class="share-actions"><button type="button" class="claim" data-close>收下</button></div>
   </div>`);
 }
