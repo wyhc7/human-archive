@@ -11647,7 +11647,9 @@ function storeSave(){
   try{localStorage.setItem(STORE,JSON.stringify(save));storageIssue=false;}
   catch(error){storageIssue=true;console.warn('存档写入失败',error);}
 }
-const LEVEL_START=[40000,10000,400,20,1],LEVEL_FULL=BASE_CARD_WEIGHTS.slice(),LEVEL_REFERENCE=100,LEVEL_CELLS=10,LEVEL_CHARGE=[1,2,5,10,50];
+// The level curve got much steeper, so the odds curve is re-anchored: 30 levels (about 240 packs) now
+// reach the old level-100 odds, and every level past 30 keeps pushing SR/SSR/UR toward 10%/1%/0.1%.
+const LEVEL_START=[40000,10000,400,20,1],LEVEL_FULL=BASE_CARD_WEIGHTS.slice(),LEVEL_REFERENCE=30,LEVEL_CELLS=10,LEVEL_CHARGE=[1,2,5,10,50];
 // Each level costs more than the one before: 10 exp at level 1, 28 by level 10, 208 by level 50, 653 by level 100.
 function levelNeed(lv){const n=Math.max(0,Math.min(9999,lv)-1);return Math.round(10+n*1.6+n*n*.05);}
 function originalLevelWeights(lv){
@@ -11660,7 +11662,7 @@ function weightShares(weights){
 }
 const LEVEL_REFERENCE_SHARES=weightShares(LEVEL_FULL);
 const LEVEL_NEXT_SHARES=weightShares(originalLevelWeights(LEVEL_REFERENCE+1));
-// Keep the original first step past 100, then taper toward each target.
+// Keep the original first step past 30, then taper toward each target.
 const HIGH_LEVEL_CURVES=[.10,.01,.001].map((target,i)=>{
   const tier=i+2,start=LEVEL_REFERENCE_SHARES[tier],gap=target-start;
   const rate=Math.log1p(-(LEVEL_NEXT_SHARES[tier]-start)/gap);
